@@ -43,6 +43,7 @@ export type Project = {
   links: {
     demo?: string;
     repo?: string;
+    download?: string; // installers, e.g. a GitHub Releases page
   };
   details?: {
     problem?: string;

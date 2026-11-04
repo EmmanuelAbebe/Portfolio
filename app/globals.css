@@ -6,6 +6,11 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Claude's brand orange; reserved for crediting Claude, everything else stays indigo / slate. */
+@theme {
+  --color-claude: #d97757;
+}
+
 body {
   /* --font-geist-* are set on <body> by next/font, so reference them here. */
   font-family: var(--font-geist-mono), ui-monospace, monospace;

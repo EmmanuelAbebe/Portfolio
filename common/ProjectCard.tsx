@@ -1,9 +1,11 @@
 import Image from "next/image";
+import clsx from "clsx";
 import { Link } from "react-aria-components";
-import { FaGithub } from "react-icons/fa";
+import { FaDownload, FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
 import { Project } from "@/types";
+import { techIcon } from "@/lib/techIcons";
 import { AccordionGroup } from "./AccordionGroup";
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -30,14 +32,29 @@ export function ProjectCard({ project }: { project: Project }) {
         )}
 
         <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
-          {project.stack.map((s) => (
-            <li
-              key={s}
-              className="font-mono text-xs rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700"
-            >
-              {s}
-            </li>
-          ))}
+          {project.stack.map((s) => {
+            const Icon = techIcon(s);
+            // Claude's logo is in its brand orange; every other logo uses the site's indigo.
+            const isClaude = s.startsWith("Claude");
+            return (
+              <li
+                key={s}
+                className="inline-flex items-center gap-1.5 font-mono text-xs rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700"
+              >
+                {Icon && (
+                  <Icon
+                    size={12}
+                    className={clsx(
+                      "shrink-0",
+                      isClaude ? "text-claude" : "text-indigo-600",
+                    )}
+                    aria-hidden
+                  />
+                )}
+                {s}
+              </li>
+            );
+          })}
         </ul>
 
         <ul className="text-sm leading-6 text-slate-700 list-disc ps-5 space-y-1 wrap-break-word">
@@ -91,6 +108,17 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <MdOutlineComputer size={14} />
               live demo <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          )}
+          {project.links.download && (
+            <Link
+              href={project.links.download}
+              className="flex gap-2 items-center text-indigo-600 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FaDownload size={14} />
+              download <span className="sr-only">(opens in a new tab)</span>
             </Link>
           )}
         </div>
