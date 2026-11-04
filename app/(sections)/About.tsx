@@ -34,6 +34,7 @@ type Skill = {
   label: string;
   Icon: React.ComponentType<{ size?: number; className?: string }>;
   emphasis?: boolean;
+  iconClass?: string; // overrides the emphasis colour, e.g. Claude's brand orange
   note?: string;
 };
 
@@ -87,14 +88,20 @@ const GROUPS: Group[] = [
       { label: "Linux", Icon: FaLinux },
       { label: "Docker", Icon: FaDocker },
       { label: "Vercel", Icon: SiVercel },
-      { label: "Claude Code", Icon: SiClaude, note: "AI pair programming" },
+      {
+        label: "Claude Code",
+        Icon: SiClaude,
+        iconClass: "text-claude",
+        note: "AI pair programming",
+      },
     ],
   },
 ];
 
-function SkillPill({ label, Icon, emphasis, note }: Skill) {
+function SkillPill({ label, Icon, emphasis, iconClass: override, note }: Skill) {
   // Static labels, so no hover styling that would suggest they're clickable.
-  const iconClass = emphasis ? "text-indigo-600" : "text-slate-400";
+  const iconClass =
+    override ?? (emphasis ? "text-indigo-600" : "text-slate-400");
 
   const pillClass =
     "inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2";
