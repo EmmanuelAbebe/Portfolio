@@ -2,7 +2,7 @@ import Image from "next/image";
 import { FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
-import { Project } from "@/types";
+import type { Project } from "@/lib/content/types";
 import { AccordionGroup } from "./AccordionGroup";
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -11,8 +11,8 @@ export function ProjectCard({ project }: { project: Project }) {
       {project.media?.thumbnail && (
         <div className="aspect-square w-75 h-75 p-2 bg-slate-100 rounded-2xl hidden md:flex shrink-0">
           <Image
-            src={project.media.thumbnail}
-            alt={project.title}
+            src={project.media.thumbnail.src}
+            alt={project.media.thumbnail.alt}
             width={300}
             height={300}
             className="m-auto max-h-full max-w-full object-contain rounded-xl"

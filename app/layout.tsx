@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { profile } from "@/lib/content/profile";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,14 +14,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description =
-  "Junior software engineer building full-stack TypeScript apps with React, Next.js, and PostgreSQL.";
+const title = `${profile.name} | ${profile.headline}`;
+const description = profile.description;
 
 export const metadata: Metadata = {
-  title: "Emmanuel Abebe | Junior Software Engineer",
+  metadataBase: new URL(profile.website),
+  title,
   description,
   openGraph: {
-    title: "Emmanuel Abebe | Junior Software Engineer",
+    title,
     description,
     type: "website",
   },

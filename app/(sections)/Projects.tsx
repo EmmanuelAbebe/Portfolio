@@ -1,5 +1,5 @@
 import { ProjectCard } from "@/common/ProjectCard";
-import { projects } from "@/lib/projectData";
+import { projects } from "@/lib/content/projects";
 
 // Stacked, not a carousel: every project is visible to someone skimming.
 export default function Projects() {

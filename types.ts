@@ -32,24 +32,3 @@ export type SectionProps = {
   className?: string;
   children: ReactNode;
 };
-
-export type Project = {
-  slug: string;
-  title: string;
-  oneLiner: string;
-  stack: string[];
-  highlights: string[]; // 2–4 bullets, outcome-focused
-  note?: string; // honest status, e.g. what the demo does/doesn't cover
-  links: {
-    demo?: string;
-    repo?: string;
-  };
-  details?: {
-    problem?: string;
-    architecture?: string;
-    decisions?: string[];
-  };
-  media?: {
-    thumbnail?: string; // "/images/x.png"
-  };
-};

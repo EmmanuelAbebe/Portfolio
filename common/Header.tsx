@@ -4,6 +4,7 @@ import { FaCode } from "react-icons/fa";
 import { LuMessageSquare } from "react-icons/lu";
 
 import type { SectionId } from "@/types";
+import { profile } from "@/lib/content/profile";
 
 export type NavSection = { id: SectionId; label: string };
 
@@ -31,7 +32,7 @@ export default function SiteHeader({ active, sections, onNav }: Props) {
                     : "text-2xl md:text-4xl font-bold"
                 }`}
               >
-                Emmanuel&middot;Abebe
+                {profile.name.split(" ").join("\u00b7")}
               </h1>
               <span
                 className={`transition-all duration-300 delay-100 ${
@@ -41,7 +42,7 @@ export default function SiteHeader({ active, sections, onNav }: Props) {
                 &mdash;
               </span>
               <p className="font-mono text-xs lg:text-sm transition-all duration-300 delay-100">
-                Junior Software Engineer&middot;React&middot;Next.js
+                {[profile.headline, ...profile.headlineTags].join("\u00b7")}
               </p>
             </div>
           </div>
