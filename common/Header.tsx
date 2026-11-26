@@ -31,7 +31,8 @@ type Props = {
 };
 
 export default function Header({ active }: Props) {
-  const pathname = usePathname();
+  // null outside a normal route render (e.g. the root error boundary).
+  const pathname = usePathname() ?? "";
   const onHome = pathname === "/";
   const current: SectionId | undefined = onHome
     ? active

@@ -11,7 +11,8 @@ Branch: `feat/resume-and-project-pages`, with one commit per phase.
 | Merge of `main` (Gridline GP, ASL Translator, stack logos) | Done (`c2d2b32`) |
 | 1.5: Content follow-ups | Done. `featured` is set in data; the home page starts filtering by it in Phase 2, once `/projects` exists |
 | 2: Project pages | Done. Thumbnails are in for CoachMeChess and Studio; Gridline, ASL and Salon still need screenshots |
-| 3–6 | Not started |
+| 3: 404 and error pages | Done, plus a favicon (EA monogram: icon, Apple icon, favicon.ico) |
+| 4–6 | Not started |
 
 **Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
 
