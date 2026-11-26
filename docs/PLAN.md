@@ -13,7 +13,8 @@ Branch: `feat/resume-and-project-pages`, with one commit per phase.
 | 2: Project pages | Done. Thumbnails are in for CoachMeChess and Studio; Gridline, ASL and Salon still need screenshots |
 | 3: 404 and error pages | Done, plus a favicon (EA monogram: icon, Apple icon, favicon.ico) |
 | 4: Resume builder | Done. Experience, location and certifications are empty slots in `lib/content/profile.ts` for Emmanuel to fill in |
-| 5–6 | Not started (most Phase 5 tests already landed with each phase) |
+| 5: Tests | Done: 141 tests across content, routes, resume and contact API, added with each phase |
+| 6: Finish | Done locally: README, CI workflow, clean-clone CI run, full link check. Waiting on approval to push and open the PR |
 
 **Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
 
