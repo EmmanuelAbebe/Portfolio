@@ -9,6 +9,7 @@ Branch: `feat/resume-and-project-pages`, with one commit per phase.
 | 0: Baseline cleanup | Done (`d9d9769`), plus the npm audit fixes (`8630c38`) |
 | 1: Content layer | Done (`63215dc`) |
 | Merge of `main` (Gridline GP, ASL Translator, stack logos) | Done (`c2d2b32`) |
+| 1.5: Content follow-ups | Done. `featured` is set in data; the home page starts filtering by it in Phase 2, once `/projects` exists |
 | 2–6 | Not started |
 
 **Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
@@ -113,6 +114,4 @@ Run lint, typecheck, test and a production build, then a local click-through. Up
 3. Resume details the site doesn't have (experience, location, certifications), or confirmation that it's projects plus education only.
 4. **(rev)** Whether the resume mentions AI assistance (Claude Code) for CoachMeChess and Gridline, as the site does.
 5. **(rev)** Whether ASL has a live URL (its CI deploys to a VPS).
-6. **(rev)** Which of Three.js, Electron, Vite, PyTorch, MediaPipe and GitHub Actions to add to Skills.
-7. **(rev)** Whether the featured three on the home page are CoachMeChess, Gridline and Studio.
-8. Commit `AGENTS.md` (Next.js recreates it on every `next dev`) or add it to `.gitignore`.
+6. Commit `AGENTS.md` (Next.js recreates it on every `next dev`) or add it to `.gitignore`.

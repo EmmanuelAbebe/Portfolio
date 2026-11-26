@@ -4,7 +4,7 @@ import { FaDownload, FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
 import type { Project } from "@/lib/content/types";
-import { techIcon } from "@/lib/techIcons";
+import { findTech } from "@/common/techIcons";
 import { AccordionGroup } from "./AccordionGroup";
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -32,21 +32,16 @@ export function ProjectCard({ project }: { project: Project }) {
 
         <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
           {project.stack.map((s) => {
-            const Icon = techIcon(s);
-            // Claude's logo is in its brand orange; every other logo uses the site's indigo.
-            const isClaude = s.startsWith("Claude");
+            const tech = findTech(s);
             return (
               <li
                 key={s}
                 className="inline-flex items-center gap-1.5 font-mono text-xs rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700"
               >
-                {Icon && (
-                  <Icon
+                {tech && (
+                  <tech.Icon
                     size={12}
-                    className={clsx(
-                      "shrink-0",
-                      isClaude ? "text-claude" : "text-indigo-600",
-                    )}
+                    className={clsx("shrink-0", tech.className ?? "text-indigo-600")}
                     aria-hidden
                   />
                 )}

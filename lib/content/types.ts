@@ -3,7 +3,7 @@
 // and tests can import them without pulling in UI code.
 
 /** Focus areas used to tailor the resume (and filter projects later). */
-export type Focus = "frontend" | "backend" | "data" | "ml" | "devops";
+export type Focus = "frontend" | "backend" | "data" | "ml" | "systems" | "devops";
 
 export type ExternalLink = {
   label: string; // display text, e.g. "github.com/EmmanuelAbebe"
@@ -35,34 +35,8 @@ export type Profile = {
   education: Education[];
 };
 
-/** Keys into the icon map in common/skillIcons.ts. */
-export type SkillIcon =
-  | "typescript"
-  | "javascript"
-  | "python"
-  | "sql"
-  | "java"
-  | "react"
-  | "nextjs"
-  | "tailwind"
-  | "html"
-  | "css"
-  | "node"
-  | "fastapi"
-  | "flask"
-  | "stripe"
-  | "postgres"
-  | "prisma"
-  | "sqlalchemy"
-  | "git"
-  | "linux"
-  | "docker"
-  | "vercel"
-  | "claude";
-
 export type Skill = {
-  label: string;
-  icon: SkillIcon;
+  label: string; // icon is looked up from the label (common/techIcons.ts)
   emphasis?: boolean; // core skills, highlighted on the site
   note?: string; // qualifier, e.g. "coursework"
   focus?: Focus[];
@@ -87,6 +61,12 @@ export type Project = {
   /** Month the project started, "YYYY-MM". No end means ongoing. */
   period: { start: string; end?: string };
   role: string;
+  /** Set for group projects; ownership must be explicit. */
+  team?: { size: number; contributions: string[] };
+  /** Built with an AI pair programmer (Claude Code); disclosed on site and resume. */
+  aiAssisted?: boolean;
+  /** Shown on the home page; /projects lists everything. */
+  featured?: boolean;
   focus: Focus[];
   stack: string[];
   highlights: string[]; // 2–4 bullets for the site, outcome-focused

@@ -9,6 +9,8 @@ export const projects: Project[] = [
     status: "in-progress",
     period: { start: "2025-11" },
     role: "Solo developer",
+    aiAssisted: true,
+    featured: true,
     focus: ["frontend", "backend", "data", "ml"],
     oneLiner:
       "Stockfish finds the mistake; an LLM explains why, using the player's own game history.",
@@ -62,7 +64,9 @@ export const projects: Project[] = [
     status: "in-progress",
     period: { start: "2026-10" },
     role: "Solo developer",
-    focus: ["frontend", "backend"],
+    aiAssisted: true,
+    featured: true,
+    focus: ["systems", "frontend", "backend"],
     oneLiner:
       "A desktop racing game with a real tyre-and-downforce physics model, AI rivals, and your phone as a tilt steering wheel.",
     note: "Alpha (v0.1.0-alpha.1): installers for Windows, macOS, and Linux are on the GitHub Releases page. Co-developed with Claude (Anthropic) using Claude Code.",
@@ -113,7 +117,16 @@ export const projects: Project[] = [
     title: "ASL Translator — Capstone Project",
     status: "complete",
     period: { start: "2025-05", end: "2025-07" },
-    role: "Front-end developer, team of six",
+    role: "Front-end developer",
+    team: {
+      size: 6,
+      contributions: [
+        "Most of the React front end",
+        "Webcam view and in-browser MediaPipe hand tracking",
+        "API connection to the model",
+        "Sign-in flows, including Google login",
+      ],
+    },
     focus: ["frontend", "ml"],
     oneLiner:
       "Translates American Sign Language fingerspelling to text in real time from a webcam.",
@@ -166,6 +179,7 @@ export const projects: Project[] = [
     status: "in-progress",
     period: { start: "2026-01" },
     role: "Solo developer",
+    featured: true,
     focus: ["frontend", "backend"],
     oneLiner:
       "Hourly booking for a recording studio: pick a package and time slot, then pay.",

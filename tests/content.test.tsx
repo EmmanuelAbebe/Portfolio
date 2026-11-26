@@ -28,6 +28,31 @@ describe("projects", () => {
     }
   );
 
+  it("features exactly three projects for the home page", () => {
+    expect(projects.filter((p) => p.featured).map((p) => p.slug)).toEqual([
+      "coachmechess",
+      "gridline-gp",
+      "studio-reservation",
+    ]);
+  });
+
+  it.each(projects.map((p) => [p.slug, p] as const))(
+    "%s discloses AI assistance consistently",
+    (_, p) => {
+      // aiAssisted drives the resume; the Claude stack pill and note drive the site.
+      const claudeInStack = p.stack.some((s) => s.startsWith("Claude"));
+      expect(claudeInStack).toBe(Boolean(p.aiAssisted));
+      if (p.aiAssisted) expect(p.note).toMatch(/Claude/);
+    }
+  );
+
+  it("states contributions for every team project", () => {
+    for (const p of projects.filter((p) => p.team)) {
+      expect(p.team!.size).toBeGreaterThan(1);
+      expect(p.team!.contributions.length).toBeGreaterThan(0);
+    }
+  });
+
   it("points every image at a file in public/", () => {
     for (const p of projects) {
       const images = [p.media?.thumbnail, ...(p.media?.gallery ?? [])];
