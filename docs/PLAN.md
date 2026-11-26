@@ -2,67 +2,69 @@
 
 Branch: `feat/resume-and-project-pages`, with one commit per phase.
 
-Decisions made:
+## Status
+
+| Phase | State |
+| --- | --- |
+| 0: Baseline cleanup | Done (`d9d9769`), plus the npm audit fixes (`8630c38`) |
+| 1: Content layer | Done (`63215dc`) |
+| Merge of `main` (Gridline GP, ASL Translator, stack logos) | Done (`c2d2b32`) |
+| 2–6 | Not started |
+
+**Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
+
+## Decisions made
 
 - The resume is public. It has a default version and a tailoring panel.
 - The resume shows an email but no phone number. The website pages show neither.
-- Screenshots come from the live demos via Playwright. The Salon screenshots come from a local run or are supplied by Emmanuel.
 - The resume PDF uses Geist Sans. The website stays all Geist Mono.
+- **(rev)** Screenshots: CoachMeChess and Studio are captured from their live demos with Playwright. Gridline is attempted from its web build, falling back to screenshots from Emmanuel. ASL and Salon come from Emmanuel or a local run.
 
 ## Dependencies
 
-**Remove**
+**Removed in Phase 0:** `pdfjs-dist`, `react-aria`, `react-aria-components`.
 
-| Package | Why |
-| --- | --- |
-| `pdfjs-dist` | Nothing imports it; it's left over from the old resume viewer. |
-| `react-aria` | Nothing imports it. |
-| `react-aria-components` | It's only used for `Link`. `next/link` and plain `<a>` do the same job, and `next/link` adds client-side navigation. |
-
-**Add**
+**Still to add**
 
 | Package | Why |
 | --- | --- |
 | `@react-pdf/renderer` | Builds a real PDF on the server, with selectable, ATS-readable text. Visitors don't download a PDF library and Vercel doesn't need a headless browser. Chosen over Puppeteer (too heavy for serverless) and print CSS (output varies by browser, no stable URL). |
 | `@next/mdx`, `@mdx-js/loader`, `@mdx-js/react`, `@types/mdx` | For the long project write-ups. |
-| `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` | Unit and component tests. |
-| `playwright` (dev only, optional) | Screenshot capture, and possibly a smoke test later. |
+
+**Added already:** Vitest, Testing Library, jsdom, and Playwright (dev only).
 
 **Keep:** `react-icons`, `clsx`, Turnstile, Resend, Upstash, and Vercel Analytics.
 
-**Tooling:** a `test` script, and an optional GitHub Actions workflow that runs lint, typecheck, test and build.
+**Tooling:** an optional GitHub Actions workflow that runs lint, typecheck, test and build.
 
-## Phase 0: Baseline cleanup
+**(rev)** Next 16.4 ships its own docs in `node_modules/next/dist/docs/`. Check them before writing MDX, `generateStaticParams`, metadata or OG-image code.
 
-1. Remove the unused dependencies. Switch `Header` and `ProjectCard` to `next/link` or `<a>`.
-2. Set `reactStrictMode: true`. Check that the IntersectionObserver and Turnstile behave when React runs effects twice in dev.
-3. Set up Vitest and add the first tests for the existing code.
+## Phase 1.5 (rev): Content follow-ups from the merge
 
-## Phase 1: One source of content for the site and the resume
-
-Move all the content into typed data under `lib/content/`:
-
-- **`profile.ts`:** name, headline, summary, links, email (used only on the resume), education, target roles.
-- **`skills.ts`:** skill groups as data. Icons are mapped separately so the PDF can use the data without them.
-- **`projects.ts`:** the current project data plus new fields:
-  - `tags` for focus areas (frontend, backend, data, ML)
-  - `resumeBullets`, short versions written for the resume
-  - `status`, `period` and `role`
-  - `media`: thumbnail, gallery and captions
-
-`About.tsx` then renders from this data.
+- **Who did what, as data:**
+  - `team?: { size: number; contributions: string[] }`: ASL (team of six) gets an explicit contributions list.
+  - `aiAssisted?: boolean`: set for CoachMeChess and Gridline.
+  - The site note and the resume both read these fields. The "Claude (Claude Code)" pill stays on the site but is left out of the resume's stack.
+- **`featured?: boolean`:** the home page shows the featured projects (3), and `/projects` shows all five in the same order.
+- **Focus tags:** add a `systems` focus for Gridline (sim and physics). It's a tag only, not a new preset.
+- **One icon registry:** merge `lib/techIcons.ts` (prefix match on stack labels) and `common/skillIcons.ts` into one module in `common/`.
+- **Tests:**
+  - every stack label resolves to an icon
+  - stack items missing from Skills are reported for review (Three.js, Electron, Vite, PyTorch, MediaPipe and GitHub Actions currently). Emmanuel decides what to add; skills are only listed if he can defend them.
 
 ## Phase 2: Project pages
 
-- **`/`:** becomes a server component. The scroll-spy moves into a small client component. Project cards show thumbnails and a "Read case study" link.
+- **(rev) Research first:** clone each public repo read-only into the scratchpad. Read its README, schema, tests and CI so every claim in a case study can be traced to code.
+- **`/`:** becomes a server component. The scroll-spy moves into a small client component. The featured cards show thumbnails and a "Read case study" link, followed by "All projects →".
 - **`/projects`:** an index of all work, built from data.
 - **`/projects/[slug]`:** an MDX case study for each project:
-  - Problem, role and contributions
+  - Problem, role and contributions (**(rev)** a required "My contributions" section for team projects)
   - Architecture (with a diagram where useful)
   - Data model
   - Decisions and tradeoffs, and what I'd change
   - Testing and deployment
   - Status, an image gallery, and links
+  - **(rev)** Install/run steps when there's no web demo (Gridline: download, then pair the phone wheel)
 - **Build:** pages are pre-rendered with `generateStaticParams` and have their own `generateMetadata`. An unknown slug calls `notFound()`.
 - **Header:** works on every page. Links go to `/#section` from subpages, and Projects and Resume are real routes.
 - **Extras:** `sitemap.ts`, `robots.ts`, and a generated Open Graph image.
@@ -75,9 +77,16 @@ Move all the content into typed data under `lib/content/`:
 
 ## Phase 4: Resume builder
 
-- **`lib/resume/select.ts`:** a pure function, `(content, options) → resume data`. Options are a role preset (full-stack, frontend or backend) and project and skill toggles on top of it.
-- **`lib/resume/ResumeDocument.tsx`:** the one-page PDF layout in Geist Sans, with working links and the email (no phone).
-- **`app/resume.pdf/route.ts`:** produces the PDF from query parameters (`?preset=frontend&projects=chess,studio`). The URL is shareable and cacheable. It sets `Content-Disposition` and returns a page-count header.
+- **`lib/resume/select.ts`:** a pure function, `(content, options) → resume data`. Options are a role preset and project and skill toggles on top of it.
+- **(rev) One page with five projects:** each preset ranks the projects and shows the top 3 (4 if they fit). Any project can be toggled on.
+
+  | Preset | Projects, in order |
+  | --- | --- |
+  | Full-stack | CoachMeChess, Studio, Salon |
+  | Frontend | CoachMeChess, Gridline, ASL |
+  | Backend | CoachMeChess, Salon, Studio |
+- **`lib/resume/ResumeDocument.tsx`:** the one-page PDF layout in Geist Sans, with working links and the email (no phone). **(rev)** Team size and AI assistance appear consistently, based on the Phase 1.5 fields.
+- **`app/resume.pdf/route.ts`:** produces the PDF from query parameters (`?preset=frontend&projects=coachmechess,gridline-gp`). The URL is shareable and cacheable. It sets `Content-Disposition` and returns a page-count header.
 - **`/resume` page:**
   - a tailoring panel that writes its state to the URL
   - a PDF preview in an iframe on desktop, and an HTML version on mobile
@@ -86,12 +95,12 @@ Move all the content into typed data under `lib/content/`:
 
 ## Phase 5: Tests
 
-- `contactValidation`: emails, phone numbers, length limits.
-- Contact API route: honeypot, missing fields, missing configuration.
-- Content checks: unique slugs, every thumbnail file exists, HTTPS links.
-- `resume/select`: presets and toggles.
+Already in place: contact validation, the contact API route, content checks, and the 404 page. To add:
+
+- `resume/select`: presets, ranking, and toggles.
 - PDF: the default resume and each preset render to exactly one page.
-- One component test, for example the 404 page.
+- Project pages: every slug has a case study, and an unknown slug returns 404.
+- **(rev)** Stack-icon coverage and skills drift (Phase 1.5).
 
 ## Phase 6: Finish
 
@@ -100,5 +109,10 @@ Run lint, typecheck, test and a production build, then a local click-through. Up
 ## Open items
 
 1. Which email goes on the resume.
-2. Salon screenshots, or how to run it locally.
+2. Salon, ASL and (if the web build can't be captured) Gridline screenshots.
 3. Resume details the site doesn't have (experience, location, certifications), or confirmation that it's projects plus education only.
+4. **(rev)** Whether the resume mentions AI assistance (Claude Code) for CoachMeChess and Gridline, as the site does.
+5. **(rev)** Whether ASL has a live URL (its CI deploys to a VPS).
+6. **(rev)** Which of Three.js, Electron, Vite, PyTorch, MediaPipe and GitHub Actions to add to Skills.
+7. **(rev)** Whether the featured three on the home page are CoachMeChess, Gridline and Studio.
+8. Commit `AGENTS.md` (Next.js recreates it on every `next dev`) or add it to `.gitignore`.
