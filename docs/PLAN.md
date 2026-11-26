@@ -110,6 +110,10 @@ Already in place: contact validation, the contact API route, content checks, and
 
 Run lint, typecheck, test and a production build, then a local click-through. Update the README and open a PR. Nothing is pushed or deployed without approval.
 
+## Revisit later: simplify the resume section
+
+Requested 2026-11-26 after Phase 4. Replace the tailoring panel with a **simple view + downloadable PDF**. Which portfolio content goes onto the resume will be decided by **specific filtering requirements Emmanuel will provide**, instead of visitor-facing presets and toggles. Phase 4's building blocks (the PDF renderer, the `/resume.pdf` route, one-page tests, and keeping the email off the site) should carry over; the presets and `ResumeControls` are the parts likely to go.
+
 ## Open items
 
 0. **Push the Salon backend.** It exists only as uncommitted changes in `~/MyFolder/Hiarsalon`; the public repo still has the placeholder login and an empty schema.
