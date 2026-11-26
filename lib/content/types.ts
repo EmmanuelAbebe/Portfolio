@@ -16,6 +16,21 @@ export type Education = {
   year: number;
 };
 
+export type Experience = {
+  title: string;
+  org: string;
+  location?: string;
+  /** "YYYY-MM"; no end means current. */
+  period: { start: string; end?: string };
+  bullets: string[];
+};
+
+export type Certification = {
+  name: string;
+  issuer: string;
+  year: number;
+};
+
 export type Profile = {
   name: string;
   headline: string; // role target, e.g. "Junior Software Engineer"
@@ -33,6 +48,10 @@ export type Profile = {
     linkedin: ExternalLink;
   };
   education: Education[];
+  /** Resume only. Each is optional: an empty list hides the section. */
+  location?: string;
+  experience: Experience[];
+  certifications: Certification[];
 };
 
 export type Skill = {

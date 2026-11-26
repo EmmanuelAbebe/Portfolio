@@ -20,8 +20,7 @@ export const profile: Profile = {
     "Clean, fast interfaces that make complex workflows simple.",
   ],
   website: "https://www.emmanuelabebe.com",
-  // TODO(Phase 4): set the address to print on the resume PDF.
-  email: undefined,
+  email: "emmanuelmihret@gmail.com",
   links: {
     github: {
       label: "github.com/EmmanuelAbebe",
@@ -39,4 +38,14 @@ export const profile: Profile = {
       year: 2025,
     },
   ],
+
+  // ---- Resume only: fill these in. Empty values hide the section. ----
+  // e.g. location: "City, ST",
+  location: undefined,
+  // e.g. { title: "Software Developer Intern", org: "Company", location: "Remote",
+  //        period: { start: "2025-06", end: "2025-08" },
+  //        bullets: ["What you built, with a number if you have one."] },
+  experience: [],
+  // e.g. { name: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", year: 2025 },
+  certifications: [],
 };

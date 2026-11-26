@@ -12,7 +12,8 @@ Branch: `feat/resume-and-project-pages`, with one commit per phase.
 | 1.5: Content follow-ups | Done. `featured` is set in data; the home page starts filtering by it in Phase 2, once `/projects` exists |
 | 2: Project pages | Done. Thumbnails are in for CoachMeChess and Studio; Gridline, ASL and Salon still need screenshots |
 | 3: 404 and error pages | Done, plus a favicon (EA monogram: icon, Apple icon, favicon.ico) |
-| 4–6 | Not started |
+| 4: Resume builder | Done. Experience, location and certifications are empty slots in `lib/content/profile.ts` for Emmanuel to fill in |
+| 5–6 | Not started (most Phase 5 tests already landed with each phase) |
 
 **Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
 
@@ -114,9 +115,7 @@ Run lint, typecheck, test and a production build, then a local click-through. Up
 0. **Push the Salon backend.** It exists only as uncommitted changes in `~/MyFolder/Hiarsalon`; the public repo still has the placeholder login and an empty schema.
 0. **CoachMeChess live demo:** the coach answers "Couldn't reach the coach right now" without a user key (the server's Google fallback isn't working).
 
-1. Which email goes on the resume.
 2. Salon, ASL and (if the web build can't be captured) Gridline screenshots.
 3. Resume details the site doesn't have (experience, location, certifications), or confirmation that it's projects plus education only.
-4. **(rev)** Whether the resume mentions AI assistance (Claude Code) for CoachMeChess and Gridline, as the site does.
 5. **(rev)** Whether ASL has a live URL (its CI deploys to a VPS).
 6. Commit `AGENTS.md` (Next.js recreates it on every `next dev`) or add it to `.gitignore`.

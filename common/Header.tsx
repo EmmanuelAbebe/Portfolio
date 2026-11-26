@@ -5,24 +5,29 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BsPersonWorkspace } from "react-icons/bs";
-import { FaCode } from "react-icons/fa";
+import { FaCode, FaRegFileAlt } from "react-icons/fa";
 import { LuMessageSquare } from "react-icons/lu";
 
 import { profile } from "@/lib/content/profile";
 import type { SectionId } from "@/types";
 
+type NavId = SectionId | "resume";
+
 type NavItem = {
-  id: SectionId;
+  id: NavId;
   label: string;
   Icon: IconType;
   /** Where the link goes when not on the home page. */
   href: string;
+  /** Home-page sections smooth-scroll when on "/"; pages always navigate. */
+  section: boolean;
 };
 
 const NAV: NavItem[] = [
-  { id: "about", label: "About", Icon: BsPersonWorkspace, href: "/#about" },
-  { id: "projects", label: "Projects", Icon: FaCode, href: "/projects" },
-  { id: "contacts", label: "Contacts", Icon: LuMessageSquare, href: "/#contacts" },
+  { id: "about", label: "About", Icon: BsPersonWorkspace, href: "/#about", section: true },
+  { id: "projects", label: "Projects", Icon: FaCode, href: "/projects", section: true },
+  { id: "resume", label: "Resume", Icon: FaRegFileAlt, href: "/resume", section: false },
+  { id: "contacts", label: "Contacts", Icon: LuMessageSquare, href: "/#contacts", section: true },
 ];
 
 type Props = {
@@ -34,11 +39,13 @@ export default function Header({ active }: Props) {
   // null outside a normal route render (e.g. the root error boundary).
   const pathname = usePathname() ?? "";
   const onHome = pathname === "/";
-  const current: SectionId | undefined = onHome
+  const current: NavId | undefined = onHome
     ? active
     : pathname.startsWith("/projects")
       ? "projects"
-      : undefined;
+      : pathname.startsWith("/resume")
+        ? "resume"
+        : undefined;
   // Full-size name only at the top of the home page.
   const compact = !onHome || active !== "about";
   const NameTag = onHome ? "h1" : "p";
@@ -87,17 +94,17 @@ export default function Header({ active }: Props) {
             aria-label="Main"
             className="font-mono text-sm flex items-center gap-3 mt-3 md:mt-5"
           >
-            {NAV.map(({ id, label, Icon, href }, i) => (
+            {NAV.map(({ id, label, Icon, href, section }, i) => (
               <span key={id} className="flex items-center gap-0.5">
                 <Link
-                  href={onHome ? `#${id}` : href}
+                  href={onHome && section ? `#${id}` : href}
                   aria-current={current === id ? "page" : undefined}
                   className={clsx(
                     "flex items-center gap-1 hover:underline",
                     current === id && "underline font-semibold text-indigo-600/90"
                   )}
                   onClick={(e) => {
-                    if (!onHome) return;
+                    if (!onHome || !section) return;
                     // Smooth-scroll within the home page.
                     e.preventDefault();
                     document

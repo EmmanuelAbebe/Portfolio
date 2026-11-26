@@ -35,7 +35,7 @@ export const projects: Project[] = [
       "Imports games from Lichess and Chess.com; Auth.js + Prisma accounts, profiles, and game history.",
     ],
     resumeBullets: [
-      "Run Stockfish (WASM) in a Web Worker and classify move quality deterministically from eval swings; the LLM only explains, so it can't invent evaluations.",
+      "Ran Stockfish (WASM) in a Web Worker and classified move quality deterministically from win-probability swings; the LLM only explains, so it can't invent evaluations.",
       "Built a streaming coach API with tool calls that draw arrows and highlights on the board; supports user-supplied OpenAI, Anthropic, Gemini, and Groq keys.",
       "Wrote an offline Python pipeline (polars, LightGBM, FAISS) over the Lichess database that builds player style profiles, served by FastAPI.",
       "Game import from Lichess and Chess.com with Auth.js + Prisma accounts and PostgreSQL game history.",
@@ -214,8 +214,8 @@ export const projects: Project[] = [
     ],
     resumeBullets: [
       "Built a responsive, mobile-first booking flow: packages, month calendar, time-slot grid, and live summary.",
-      "Designed a reservation schema with a full payment lifecycle and a unique slot key that turns double-booking attempts into 409s instead of double charges.",
-      "Integrated Stripe Payment Intents with signature-verified webhooks as the source of truth for payment status.",
+      "Designed a reservation schema with a full payment lifecycle; a unique slot key rejects a duplicate booking with a 409 before any card is charged.",
+      "Building Stripe Payment Intents checkout (in progress) with signature-verified webhooks as the source of truth for payment status.",
     ],
     media: {
       thumbnail: {

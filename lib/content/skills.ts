@@ -45,7 +45,7 @@ export const skillGroups: SkillGroup[] = [
     title: "Machine learning",
     items: [
       { label: "PyTorch", focus: ["ml"] },
-      { label: "MediaPipe", focus: ["ml", "frontend"] },
+      { label: "MediaPipe", focus: ["ml"] },
     ],
   },
   {
