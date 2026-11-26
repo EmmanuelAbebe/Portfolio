@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Link } from "react-aria-components";
 import { FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
@@ -72,7 +71,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
         <div className="mt-1 flex flex-row flex-wrap gap-5 font-mono text-sm">
           {project.links.repo && (
-            <Link
+            <a
               href={project.links.repo}
               className="flex gap-2 items-center text-indigo-600 hover:underline"
               target="_blank"
@@ -80,10 +79,10 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <FaGithub size={14} />
               source code <span className="sr-only">(opens in a new tab)</span>
-            </Link>
+            </a>
           )}
           {project.links.demo && (
-            <Link
+            <a
               href={project.links.demo}
               className="flex gap-2 items-center text-indigo-600 hover:underline"
               target="_blank"
@@ -91,7 +90,7 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <MdOutlineComputer size={14} />
               live demo <span className="sr-only">(opens in a new tab)</span>
-            </Link>
+            </a>
           )}
         </div>
       </div>

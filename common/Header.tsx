@@ -2,7 +2,6 @@ import clsx from "clsx";
 import { BsPersonWorkspace } from "react-icons/bs";
 import { FaCode } from "react-icons/fa";
 import { LuMessageSquare } from "react-icons/lu";
-import { Link } from "react-aria-components";
 
 import type { SectionId } from "@/types";
 
@@ -50,7 +49,7 @@ export default function SiteHeader({ active, sections, onNav }: Props) {
           <nav className="font-mono text-sm flex items-center gap-3 mt-3 md:mt-5">
             {sections.map((s, i) => (
               <span key={s.id} className="flex items-center gap-0.5">
-                <Link
+                <a
                   href={`#${s.id}`}
                   aria-current={active === s.id ? "page" : undefined}
                   className={clsx(
@@ -58,13 +57,16 @@ export default function SiteHeader({ active, sections, onNav }: Props) {
                     active === s.id &&
                       "underline font-semibold text-indigo-600/90",
                   )}
-                  onPress={() => onNav(s.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNav(s.id);
+                  }}
                 >
                   {s.id === "about" && <BsPersonWorkspace size={14} />}
                   {s.id === "projects" && <FaCode size={14} />}
                   {s.id === "contacts" && <LuMessageSquare size={14} />}
                   {s.label}
-                </Link>
+                </a>
 
                 {i !== sections.length - 1 && (
                   <span className="opacity-50">/</span>
