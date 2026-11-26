@@ -3,7 +3,7 @@ import type { IconType } from "react-icons";
 import { profile } from "@/lib/content/profile";
 import { skillGroups } from "@/lib/content/skills";
 import type { ExternalLink, Skill } from "@/lib/content/types";
-import { skillIcons } from "@/common/skillIcons";
+import { skillIconClass, skillIcons } from "@/common/skillIcons";
 
 function ProfileLink({ link, Icon }: { link: ExternalLink; Icon: IconType }) {
   return (
@@ -22,7 +22,8 @@ function ProfileLink({ link, Icon }: { link: ExternalLink; Icon: IconType }) {
 function SkillPill({ label, icon, emphasis, note }: Skill) {
   // Static labels, so no hover styling that would suggest they're clickable.
   const Icon = skillIcons[icon];
-  const iconClass = emphasis ? "text-indigo-600" : "text-slate-400";
+  const iconClass =
+    skillIconClass[icon] ?? (emphasis ? "text-indigo-600" : "text-slate-400");
 
   return (
     <div

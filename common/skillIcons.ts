@@ -52,3 +52,9 @@ export const skillIcons: Record<SkillIcon, IconType> = {
   vercel: SiVercel,
   claude: SiClaude,
 };
+
+// Brand colours that override the default indigo/slate. Claude's orange is
+// reserved for crediting Claude; everything else stays indigo / slate.
+export const skillIconClass: Partial<Record<SkillIcon, string>> = {
+  claude: "text-claude",
+};
