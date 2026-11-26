@@ -40,6 +40,20 @@ export const projects: Project[] = [
       "Wrote an offline Python pipeline (polars, LightGBM, FAISS) over the Lichess database that builds player style profiles, served by FastAPI.",
       "Game import from Lichess and Chess.com with Auth.js + Prisma accounts and PostgreSQL game history.",
     ],
+    media: {
+      thumbnail: {
+        src: "/projects/coachmechess/landing.webp",
+        alt: "CoachMeChess landing page: an AI coach comment explaining a castling mistake next to the board.",
+        caption: "Landing page, with an example coach comment.",
+      },
+      gallery: [
+        {
+          src: "/projects/coachmechess/board.webp",
+          alt: "The board workspace: the AI coach panel above the board, with the evaluation shown at the top right.",
+          caption: "The board workspace. Coaching comments stream into the panel above the board.",
+        },
+      ],
+    },
     links: {
       demo: "https://chessapp-five.vercel.app/",
       repo: "https://github.com/EmmanuelAbebe/chessapp",
@@ -194,15 +208,34 @@ export const projects: Project[] = [
       "Zod",
     ],
     highlights: [
-      "My most polished UI: responsive, mobile-first booking flow with pricing packages, calendar strip, time-slot grid, and live booking summary.",
+      "My most polished UI: responsive, mobile-first booking flow with pricing packages, month calendar, time-slot grid, and live booking summary.",
       "Reservation schema tracks a full payment lifecycle (REQUIRES_PAYMENT → PAID → CONFIRMED / REFUNDED / DISPUTED).",
       "Stripe webhook verifies signatures and updates reservation status from payment events.",
     ],
     resumeBullets: [
-      "Built a responsive, mobile-first booking flow: packages, calendar strip, time-slot grid, and live summary.",
+      "Built a responsive, mobile-first booking flow: packages, month calendar, time-slot grid, and live summary.",
       "Designed a reservation schema with a full payment lifecycle and a unique slot key that turns double-booking attempts into 409s instead of double charges.",
       "Integrated Stripe Payment Intents with signature-verified webhooks as the source of truth for payment status.",
     ],
+    media: {
+      thumbnail: {
+        src: "/projects/studio-reservation/home.webp",
+        alt: "Studio Reservation home page: a dark hero image of a microphone with 'Record like a pro, Zero Friction'.",
+        caption: "Home page (live).",
+      },
+      gallery: [
+        {
+          src: "/projects/studio-reservation/package-step.webp",
+          alt: "Booking step one: Hourly, Half Day and Full Day packages, with an empty booking summary.",
+          caption: "Step 1: choose a package.",
+        },
+        {
+          src: "/projects/studio-reservation/date-time-step.webp",
+          alt: "Booking step two: a month calendar and a time-slot grid, with the summary filled in for a $50 hourly session.",
+          caption: "Step 2: date and time. The summary updates as you choose.",
+        },
+      ],
+    },
     links: {
       demo: "https://studio-reservation-seven.vercel.app/",
       repo: "https://github.com/EmmanuelAbebe/StudioReservation",

@@ -1,0 +1,55 @@
+> A six-person capstone for my B.S. in Computer Science. This page separates what **I** built from what the team built. I made 47 of the repository's commits, the most on the team, almost all of them in the front end.
+
+## The problem
+
+People who don't know American Sign Language can't follow fingerspelling, and the tools that exist often need special hardware or upload raw video to a server. We wanted something that runs in an ordinary browser with an ordinary webcam and keeps the video on the user's machine.
+
+## My contributions
+
+I built most of the React + TypeScript front end:
+
+- **Webcam view and hand tracking.** The webcam feed, its controls, and the hook that runs MediaPipe Hands in the browser and extracts 21 hand landmarks per frame.
+- **The connection to the model.** The axios client and API layer that send landmarks to the backend's `/predict` route and render the predicted letter, its confidence and the inference time.
+- **Accounts in the UI.** The sign-in, sign-up and forgot-password modals, form validation, and the Google sign-in button, wired to the backend's JWT auth routes (login, register, refresh, logout).
+- **Layout and pages.** The header, footer, cards and modal system, plus the main, about and instructions pages.
+
+**Built by teammates:** the PyTorch model and its training, the FastAPI backend and database, the Docker image, the CI/CD workflows, and the automated test suites.
+
+## Architecture
+
+```text
+ Browser (React + Vite)                          Server (one Docker container)
+┌─────────────────────────────────┐            ┌──────────────────────────────────┐
+│ Webcam feed                     │            │ FastAPI                          │
+│   │ frames stay in the browser  │  POST      │  /predict                        │
+│   v                             │ /predict   │   normalise: centre on wrist,    │
+│ MediaPipe Hands                 ├───────────>│   scale > 63 numbers             │
+│   21 landmarks x (x, y, z)      │ 63 numbers │   TorchScript MLP                │
+│   v                             │<───────────┤   63 > 256 > 128 > 26 letters    │
+│ letter . confidence . time      │  letter +  │  /auth/*  JWT + refresh, Google  │
+│ prediction history, stats       │ confidence │  /account/*  history, stats      │
+└─────────────────────────────────┘            │ SQLite via SQLModel              │
+                                               └──────────────────────────────────┘
+```
+
+Supervisord runs the front end and the backend together in one container. GitHub Actions runs the front-end and Python tests and deploys `main` to a VPS.
+
+## Key decisions and tradeoffs
+
+**Extract landmarks on the client.** Running MediaPipe in the browser means video never leaves the user's machine, and each request is 63 numbers instead of an image. That makes inference cheap enough to run on a CPU, with no GPU server.
+
+**Normalise relative to the wrist.** Centring the landmarks on the wrist and scaling them makes the model independent of where the hand is in the frame and how close it is to the camera.
+
+**A small MLP over landmarks instead of a CNN over images.** It's much faster to train and run. The cost is that it only covers static letters: letters that involve motion, like J and Z, would need a sequence model.
+
+**Only confident predictions count.** Predictions under 80% confidence aren't added to a signed-in user's stats, so noisy frames don't inflate their history.
+
+## Testing
+
+The team kept two test suites in CI: React component tests for the front end (including the sign-in, sign-up and forgot-password modals I built) and pytest for the API and model. Teammates wrote both suites and the workflows.
+
+## What I'd do differently
+
+- **Write tests alongside my own components**, instead of leaving component tests to whoever owned testing.
+- **Generate front-end types from the API schema** (FastAPI already publishes OpenAPI), so the client and server can't drift on the shape of a prediction response.
+- **Smooth predictions over several frames** before showing a letter, to cut flicker between similar handshapes.

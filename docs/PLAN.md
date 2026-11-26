@@ -10,7 +10,8 @@ Branch: `feat/resume-and-project-pages`, with one commit per phase.
 | 1: Content layer | Done (`63215dc`) |
 | Merge of `main` (Gridline GP, ASL Translator, stack logos) | Done (`c2d2b32`) |
 | 1.5: Content follow-ups | Done. `featured` is set in data; the home page starts filtering by it in Phase 2, once `/projects` exists |
-| 2–6 | Not started |
+| 2: Project pages | Done. Thumbnails are in for CoachMeChess and Studio; Gridline, ASL and Salon still need screenshots |
+| 3–6 | Not started |
 
 **Revised 2026-11-26 after the merge:** the site now has five projects, including a team project (ASL) and a desktop app (Gridline). The changes are marked **(rev)** below.
 
@@ -108,6 +109,9 @@ Already in place: contact validation, the contact API route, content checks, and
 Run lint, typecheck, test and a production build, then a local click-through. Update the README and open a PR. Nothing is pushed or deployed without approval.
 
 ## Open items
+
+0. **Push the Salon backend.** It exists only as uncommitted changes in `~/MyFolder/Hiarsalon`; the public repo still has the placeholder login and an empty schema.
+0. **CoachMeChess live demo:** the coach answers "Couldn't reach the coach right now" without a user key (the server's Google fallback isn't working).
 
 1. Which email goes on the resume.
 2. Salon, ASL and (if the web build can't be captured) Gridline screenshots.

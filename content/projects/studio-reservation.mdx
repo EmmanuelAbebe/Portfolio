@@ -1,0 +1,70 @@
+## The problem
+
+A small recording studio took bookings by phone and text. That led to double-bookings, back-and-forth over which hours were free, and unpaid no-shows. The studio needed a self-serve way to pick a package and a time slot and pay up front, with the slot held while the payment goes through.
+
+## What I built
+
+The work is split across two branches, and it's worth being precise about which is which:
+
+**Live front end (`main`, deployed):**
+- A responsive, mobile-first marketing site: a hero section, features, a gallery, an FAQ, and a contact form with email sign-up.
+- A four-step booking flow (package, date and time, details, payment): pricing packages, a **month calendar**, a **time-slot grid**, and a **booking summary** that updates live as you choose.
+- The booking API on `main` is a deliberate stub that returns `501 Not Implemented`. The live site shows the full booking experience but doesn't take real reservations.
+
+**Payments and persistence (`feature/secondversion`, in progress):**
+- A Prisma schema for studios, users and bookings, with a full payment lifecycle.
+- `POST /api/stripe/create-payment-intent`: validates the request with Zod, inserts the booking, and creates a Stripe PaymentIntent.
+- `POST /api/stripe/webhook`: verifies Stripe's signature and moves the booking to `PAID` or `FAILED`.
+
+## Architecture
+
+```text
+ Browser                         Next.js route handlers              Stripe
+┌──────────────────────┐       ┌───────────────────────────────┐   ┌───────────────┐
+│ package > date >     │ POST  │ create-payment-intent         │   │               │
+│ slot > contact info  ├──────>│  1. Zod-validate the body     │   │               │
+│                      │       │  2. INSERT booking            │   │               │
+│ Stripe Elements      │<──────┤     status REQUIRES_PAYMENT,  ├──>│ PaymentIntent │
+│ confirms the payment │ client│     slotKey UNIQUE            │   │               │
+└──────────┬───────────┘ secret│  3. create PaymentIntent      │   │               │
+           │                   └───────────────────────────────┘   │               │
+           └──────────── pays ────────────────────────────────────>│               │
+                                ┌───────────────────────────────┐  │               │
+                                │ webhook                       │<─┤ payment_intent│
+                                │  verify signature             │  │ .succeeded /  │
+                                │  booking > PAID / FAILED      │  │ .payment_     │
+                                └───────────────┬───────────────┘  │  failed       │
+                                                │ Prisma           └───────────────┘
+                                         ┌──────v──────┐
+                                         │ PostgreSQL  │
+                                         └─────────────┘
+```
+
+## Data model
+
+The `Booking` model carries the reservation and its money trail:
+
+| Field(s) | Why |
+| --- | --- |
+| `status` | `REQUIRES_PAYMENT → PAID → CONFIRMED`, plus `CANCELLED`, `EXPIRED`, `FAILED`, `REFUNDED` and `DISPUTED`, so every Stripe outcome has a state |
+| `slotKey` (unique) | `studioId + start time + minutes`. The database rejects a second booking for the same slot |
+| `customerName`, `customerEmail`, `customerPhone` | A snapshot of the contact details at booking time, so later edits to a `User` row don't rewrite past bookings |
+| `packageId`, `packageName`, `minutes`, `amountCents` | A snapshot of what was bought and for how much |
+| `termsVersion`, `termsAcceptedAt` | Which terms the customer agreed to, and when |
+
+## Key decisions and tradeoffs
+
+**Reserve the slot before charging.** The booking row is inserted before the PaymentIntent exists. If two people try to book the same slot, the unique `slotKey` makes the second insert fail and the API returns `409` before anyone is charged. Charging first and checking afterwards would mean refunding the loser of the race.
+
+**The webhook, not the redirect, is the source of truth.** A customer can close the tab right after paying, so the redirect back to the site can't be trusted to record the payment. Only the signature-verified webhook moves a booking to `PAID`.
+
+**Snapshot instead of joining.** Contact details and package details are copied onto the booking. That's a little duplication in exchange for an accurate record of what happened at booking time.
+
+## Status and known gaps
+
+In progress: the front end is finished and live, and the payment work is on the feature branch. Before that branch can ship, these need fixing:
+
+- **Server-side prices are a stub.** The price lookup (`priceCentsForPackage`) has an empty table, so every payment request currently fails with "Unknown packageId". Prices have to come from a server-side source, never from the client.
+- **The slot key only catches exact duplicates.** Because it includes the duration, a two-hour booking at 10:00 and a one-hour booking at 11:00 get different keys and can overlap. The fix is a time-range check, ideally a PostgreSQL exclusion constraint on `tstzrange(start, end)` per studio.
+- **Every insert error is reported as a conflict.** The `409` catch should check specifically for a unique-constraint violation (Prisma `P2002`) and let other errors surface as `500`s.
+- **No expiry for unpaid holds.** Bookings stuck in `REQUIRES_PAYMENT` should expire so abandoned checkouts free their slots.

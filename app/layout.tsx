@@ -19,7 +19,7 @@ const description = profile.description;
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.website),
-  title,
+  title: { default: title, template: `%s | ${profile.name}` },
   description,
   openGraph: {
     title,

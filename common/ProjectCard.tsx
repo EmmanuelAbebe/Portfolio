@@ -1,29 +1,52 @@
 import Image from "next/image";
+import Link from "next/link";
 import clsx from "clsx";
-import { FaDownload, FaGithub } from "react-icons/fa";
+import { FaBookOpen, FaDownload, FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
 import type { Project } from "@/lib/content/types";
 import { findTech } from "@/common/techIcons";
 import { AccordionGroup } from "./AccordionGroup";
 
-export function ProjectCard({ project }: { project: Project }) {
+export function projectHref(slug: string) {
+  return `/projects/${slug}`;
+}
+
+type Props = {
+  project: Project;
+  /** h3 under the home page's "Projects" h2; h2 on /projects. */
+  headingLevel?: "h2" | "h3";
+};
+
+export function ProjectCard({ project, headingLevel = "h3" }: Props) {
+  const Heading = headingLevel;
+  const href = projectHref(project.slug);
   return (
     <article className="flex flex-col md:flex-row gap-6 border-b border-gray-200 pb-10">
       {project.media?.thumbnail && (
-        <div className="aspect-square w-75 h-75 p-2 bg-slate-100 rounded-2xl hidden md:flex shrink-0">
+        <Link
+          href={href}
+          tabIndex={-1}
+          aria-hidden
+          className="block w-full md:w-80 shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-slate-100 hover:border-indigo-300"
+        >
           <Image
             src={project.media.thumbnail.src}
-            alt={project.media.thumbnail.alt}
-            width={300}
-            height={300}
-            className="m-auto max-h-full max-w-full object-contain rounded-xl"
+            alt=""
+            width={640}
+            height={400}
+            sizes="(min-width: 768px) 320px, 100vw"
+            className="aspect-16/10 w-full object-cover object-top"
           />
-        </div>
+        </Link>
       )}
 
       <div className="flex flex-col gap-3 min-w-0 max-w-3xl">
-        <h3 className="font-mono text-lg font-bold">{project.title}</h3>
+        <Heading className="font-mono text-lg font-bold">
+          <Link href={href} className="hover:text-indigo-600 hover:underline">
+            {project.title}
+          </Link>
+        </Heading>
         <p className="text-sm leading-6 text-slate-800">{project.oneLiner}</p>
 
         {project.note && (
@@ -82,6 +105,13 @@ export function ProjectCard({ project }: { project: Project }) {
         )}
 
         <div className="mt-1 flex flex-row flex-wrap gap-5 font-mono text-sm">
+          <Link
+            href={href}
+            className="flex gap-2 items-center font-semibold text-indigo-600 hover:underline"
+          >
+            <FaBookOpen size={14} />
+            case study<span className="sr-only">: {project.title}</span>
+          </Link>
           {project.links.repo && (
             <a
               href={project.links.repo}

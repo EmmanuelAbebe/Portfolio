@@ -1,0 +1,76 @@
+## The problem
+
+I wanted a racing game that feels close to a simulator but plays with whatever you have: a keyboard, a controller, or the phone in your pocket used as a steering wheel. Most browser and indie racers fake their physics with scripted grip and rubber-banded AI. I wanted the car, and every AI rival, to obey the same physical model, so speed comes from braking points, racing lines and tyre management.
+
+## What I built
+
+- **A physics simulation** with an engine power curve and gearbox (automatic, semi-automatic or manual, with queued downshifts that wait instead of over-revving), tyre grip that depends on temperature, wear and compound, downforce that grows with speed squared, slipstream, fuel load, pit stops and damage.
+- **Hills and banking** on three circuits: a forest valley with a steep climb, a figure of eight over a bridge, and a plunging corkscrew. Tyre load changes over crests and through dips, and cars on the bridge never collide with cars underneath.
+- **AI drivers on the player's car model.** They follow a computed minimum-curvature racing line with a speed profile derived from the same grip and braking limits, plus racecraft, mistakes and difficulty from ROOKIE to ALIEN.
+- **A phone steering wheel:** pair by QR code (or a short pairing code) with a server that runs inside the desktop app. Tilt to steer, and the phone vibrates on kerbs. There's also a standalone Android app that connects over Wi-Fi or a USB cable.
+- **A garage:** car setup (wings, balance, gearing, differential, suspension, tyre pressures, brake bias), paint and number, and clearly flagged "open mods" for fun.
+- **Race modes:** races by laps or time, qualifying for grid order, and time trials against your own ghost, a friend's ghost or an AI driver, with an online leaderboard.
+
+## Architecture
+
+```text
+┌──────────────────────── Electron desktop app ────────────────────────┐
+│                                                                      │
+│  src/game  (Three.js)                 src/sim  (pure JS, no DOM)     │
+│  ┌─────────────────────────┐  state   ┌───────────────────────────┐  │
+│  │ rendering, cameras, HUD ├─────────>│ vehicle: engine, gearbox, │  │
+│  │ menus, garage, input    │<─────────┤   grip, downforce, drag   │  │
+│  │ (keys, pads, phone)     │  inputs  │ chassis, tyres, elevation │  │
+│  └───────────┬─────────────┘          │ track: racing line, speed │  │
+│              │                        │   profile; race rules,    │  │
+│  ┌───────────v─────────────┐          │   pit lane, replays, AI   │  │
+│  │ phone-wheel server      │          └─────────────^─────────────┘  │
+│  │ HTTPS + WebSocket, QR   │                        │ same code      │
+│  └───────────^─────────────┘                        │                │
+└──────────────┼──────────────────────────────────────┼────────────────┘
+               │ tilt, buttons / vibration            │
+        ┌──────┴───────┐                     ┌────────┴─────────┐
+        │ phone (web   │                     │ Node: node:test, │
+        │ or Android)  │                     │ benches, lap     │
+        └──────────────┘                     │ optimiser        │
+                                             └──────────────────┘
+  Vercel Functions: leaderboard times + ghost laps
+  Blender scripts (headless): trees, pits, stands > committed .glb models
+```
+
+The key boundary is between `src/sim` and `src/game`. The simulation has no DOM and no Three.js, so the exact code that drives the game also runs headless in Node. That's what makes the physics testable: tests, benchmarks and a lap-time optimiser all run without rendering a frame.
+
+Vite bundles the game into one self-contained page, and Electron packages it for Windows, macOS and Linux. Electron also hosts the phone-wheel server, because a phone on the same Wi-Fi needs something on the computer to connect to.
+
+## Key decisions and tradeoffs
+
+**Keep the simulation free of rendering code.** Physics changes are checked by Node tests and bench scripts, not by test-driving. For example, a test asserts that hills are "smooth to drive": crest and dip radii stay above 400 m, and the ground never steps more than 0.6 m in 25 cm. It failed on the old code and passes on the new.
+
+**AI uses the player's car, not a scripted path.** It brakes, slides and makes mistakes under the same physics. Beating an AI driver means driving better, not exploiting a rubber band. The cost is that AI tuning is real physics tuning, which is slower to get right.
+
+**Tunable numbers live in data tables.** Grip, aero areas, the power curve, shift points and AI parameters are in config modules (`tuning.js`), not scattered through the logic, so balancing the cars doesn't mean changing code paths.
+
+**Garage defaults change nothing.** Every setup option defaults to a stock value that leaves the physics as they were. Adding a new option never changes existing lap times or invalidates saved ghosts.
+
+**3D models generated by script.** Trees, pit buildings and grandstands are made by headless Blender scripts and committed as `.glb` files. They're reproducible and editable in code, and neither players nor CI need Blender installed.
+
+**Self-signed HTTPS for the phone wheel.** Phone browsers only grant motion-sensor access on secure pages, so the in-app server makes its own certificate. That triggers a certificate warning on the phone. The Android app avoids it and also runs full screen in landscape.
+
+## Testing and release
+
+- **48 `node:test` files** cover the sim and the game logic: chassis, tyres and compounds, elevation, pit stops, AI, ghosts, the leaderboard, phone-link pairing, button mapping and more. `npm run check` runs lint, type checks, the tests and a build.
+- **Release pipeline.** Pushing a version tag starts a GitHub Actions workflow that builds the installers on Windows, macOS and Linux, **installs each one and plays a test race with it**, and publishes the release only if every OS passes.
+- The Android phone-wheel app has its own workflow, which builds a signed APK and checks the signature.
+
+## Install and play
+
+1. Download the installer for your computer from the [latest release](https://github.com/EmmanuelAbebe/gridline-gp/releases/latest): `.exe` for Windows, `.dmg` for Mac, `.deb` or `.AppImage` for Linux.
+2. The game isn't code-signed yet, so Windows and macOS show a warning the first time. The README has the exact steps for each OS.
+3. Drive with the arrow keys or WASD, or a controller.
+4. For the phone wheel: Settings → Controller → *Connect phone*, with the phone on the same Wi-Fi as the computer. Scan the QR code and hold the phone like a wheel.
+
+To run from source: `npm ci`, then `npm start` (desktop) or `npm run dev` (browser). This needs Node 22 or newer.
+
+## Status
+
+An alpha (`v0.1.0-alpha.1`) with installers for all three platforms. It was co-developed with Claude (Anthropic) using Claude Code: I set the goals, made the design calls and reviewed the changes. On the roadmap: crash physics, more scenery, and more car classes on the same physics (a Formula E class is already in progress).
