@@ -7,6 +7,7 @@ import { FaDownload, FaGithub } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 
 import Header from "@/common/Header";
+import ProjectVideo from "@/common/ProjectVideo";
 import { projectHref } from "@/common/ProjectCard";
 import { findTech } from "@/common/techIcons";
 import { formatPeriod, formatRole, getProject, neighbours } from "@/lib/content/helpers";
@@ -123,6 +124,15 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               </ExternalLink>
             )}
           </div>
+
+          {project.media?.video && (
+            <figure id="video" className="mt-8 scroll-mt-28">
+              <ProjectVideo video={project.media.video} />
+              <figcaption className="mt-2 font-mono text-xs text-slate-500">
+                {project.media.video.title}
+              </figcaption>
+            </figure>
+          )}
 
           {images.length > 0 && (
             <div

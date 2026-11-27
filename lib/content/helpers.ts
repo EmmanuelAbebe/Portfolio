@@ -34,3 +34,16 @@ export function neighbours(slug: string) {
     next: i >= 0 && i < projects.length - 1 ? projects[i + 1] : undefined,
   };
 }
+
+/** "https://youtu.be/abc" / "watch?v=abc" / "/embed/abc" / "/shorts/abc" → "abc". */
+export function youtubeId(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "youtu.be") return u.pathname.slice(1) || undefined;
+    if (!/(^|\.)youtube(-nocookie)?\.com$/.test(u.hostname)) return undefined;
+    const fromPath = u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/)?.[1];
+    return fromPath ?? u.searchParams.get("v") ?? undefined;
+  } catch {
+    return undefined;
+  }
+}

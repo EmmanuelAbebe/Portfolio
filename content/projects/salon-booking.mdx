@@ -4,7 +4,7 @@ A hair salon was managing bookings, stylist schedules and client records across 
 
 ## What I built
 
-- **A three-step customer booking flow:** choose services, then a date and time, then confirm with contact details. Times come from a live availability API.
+- **A three-step customer booking flow:** choose services, then a date and time, then confirm with contact details. For now the time step is a plain date and time input; connecting it to the availability and booking APIs below is the next step.
 - **An availability API** that computes open slots per stylist for a given day from their weekly working hours, their breaks, existing appointments, and the total duration of the selected services.
 - **A booking API** that checks for overlapping appointments, then creates the customer and the appointment, with a snapshot of each service, in a single database transaction.
 - **An admin dashboard** for appointments (including a calendar view), staff, clients, services and revenue charts.
@@ -30,6 +30,8 @@ A hair salon was managing bookings, stylist schedules and client records across 
 └────────────────────┘       └──────────────────────────────────────┘
 ```
 
+The arrows from `/book` to the booking API show the intended flow: both endpoints are built, but the booking page doesn't call them yet.
+
 ## Data model
 
 | Model | Notes |
@@ -53,6 +55,8 @@ A hair salon was managing bookings, stylist schedules and client records across 
 ## Status and known gaps
 
 The backend and dashboard are built and run locally. The salon site isn't deployed yet. Known gaps, in the order I'd fix them:
+
+- **The booking page doesn't use the APIs yet.** Step 2 is a plain date/time input and step 3 doesn't submit to `/api/booking/book`. Wiring both up is the next piece of work.
 
 - **A race between the check and the insert.** The overlap check runs just before the transaction, not inside it, so two simultaneous requests could both pass it. A PostgreSQL exclusion constraint on each stylist's time range would make the database reject the second one.
 - **Duplicate customers.** Every booking creates a new `Customer`. Returning customers should be matched by email or phone.

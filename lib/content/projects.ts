@@ -1,5 +1,9 @@
 import type { Project } from "./types";
 
+/** Returns the value only in `next dev`, so placeholders never reach production. */
+const devOnly = <T,>(value: T): T | undefined =>
+  process.env.NODE_ENV === "development" ? value : undefined;
+
 // Order: most complete first, then the live, most polished UI; recruiters often only read the first cards.
 
 export const projects: Project[] = [
@@ -108,6 +112,25 @@ export const projects: Project[] = [
       "Phone-as-steering-wheel: QR pairing over a local WebSocket server inside Electron, with vibration as force feedback.",
       "Ships Windows, macOS, and Linux installers via Vite + Electron; a Vercel Functions API stores leaderboard times and ghost laps.",
     ],
+    media: {
+      thumbnail: {
+        src: "/projects/gridline-gp/race-start.webp",
+        alt: "In-race view from behind a yellow single-seater on the grid, start lights coming on, with the HUD showing running order, tyres, fuel, revs, and gear.",
+        caption: "The start of a race: ten cars on the grid, lights coming on.",
+      },
+      gallery: [
+        {
+          src: "/projects/gridline-gp/start-menu.webp",
+          alt: "Start menu with tiles for continuing a race, race weekend, quick race, time trial, leaderboard, garage, controller, and settings.",
+          caption: "Start menu.",
+        },
+        {
+          src: "/projects/gridline-gp/garage.webp",
+          alt: "Garage with a 3D model of the yellow car and stats for the GP Hybrid and GP Electric car classes.",
+          caption: "Garage: two car classes, each with its own setup, tyres and mods.",
+        },
+      ],
+    },
     links: {
       repo: "https://github.com/EmmanuelAbebe/gridline-gp",
       download: "https://github.com/EmmanuelAbebe/gridline-gp/releases/latest",
@@ -170,6 +193,14 @@ export const projects: Project[] = [
       "The client sends only 21 hand landmarks per frame, never video, to a FastAPI + PyTorch classifier for the 26 letters.",
       "Implemented the sign-in flows: JWT auth and Google OAuth 2.0.",
     ],
+    media: {
+      // TODO: replace with the real YouTube demo link and drop devOnly/placeholder.
+      video: devOnly({
+        url: "https://www.youtube.com/watch?v=VIDEO_ID_HERE",
+        title: "ASL Translator demo: fingerspelling to text from a webcam",
+        placeholder: true,
+      }),
+    },
     links: {
       repo: "https://github.com/KareemSalem736/ASL-translator",
     },
@@ -272,16 +303,40 @@ export const projects: Project[] = [
       "Tailwind CSS",
     ],
     highlights: [
-      "Three-step booking flow (services → date & time → confirm) backed by a live availability API.",
+      "Availability API computes each stylist's open slots from weekly hours, breaks, and existing appointments (the three-step booking UI isn't wired to it yet).",
       "Availability computed from each stylist's weekly hours, breaks, and existing appointments.",
       "Server-side overlap check rejects double-bookings; customer + appointment are created in one transaction.",
       "Admin dashboard for appointments, staff, clients, services, and revenue, gated by role (STAFF < ADMIN).",
     ],
     resumeBullets: [
-      "Computed stylist availability from weekly hours, breaks, and existing appointments behind a three-step booking flow.",
+      "Built an availability API that computes each stylist's open slots from weekly hours, breaks, and existing appointments.",
       "Rejected double-bookings server-side and created customer + appointment in one Prisma transaction.",
       "Built a role-gated admin dashboard (STAFF < ADMIN) with DB-backed sessions, re-checking roles in every handler.",
     ],
+    media: {
+      thumbnail: {
+        src: "/projects/salon-booking/dashboard.webp",
+        alt: "Salon admin dashboard: today's appointments with status, and revenue tiles for net sales, tips, average ticket, and utilization.",
+        caption: "Admin dashboard (running locally on seeded demo data).",
+      },
+      gallery: [
+        {
+          src: "/projects/salon-booking/calendar.webp",
+          alt: "Dashboard calendar listing appointments by day with service, time, duration, and status, plus booked minutes and utilization per day.",
+          caption: "Calendar view with per-day utilization.",
+        },
+        {
+          src: "/projects/salon-booking/services-admin.webp",
+          alt: "Services admin: services grouped by category with duration and price range, and buttons to add services and categories.",
+          caption: "Services admin, grouped by category.",
+        },
+        {
+          src: "/projects/salon-booking/booking-step-1.webp",
+          alt: "Customer booking step one: a checklist of salon services under a three-step progress bar.",
+          caption: "Customer booking, step 1: choose services.",
+        },
+      ],
+    },
     links: {
       repo: "https://github.com/EmmanuelAbebe/Hiarsalon",
     },

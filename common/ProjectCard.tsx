@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
-import { FaBookOpen, FaDownload, FaGithub } from "react-icons/fa";
+import { FaBookOpen, FaDownload, FaGithub, FaYoutube } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
 import type { Project } from "@/lib/content/types";
@@ -112,6 +112,15 @@ export function ProjectCard({ project, headingLevel = "h3" }: Props) {
             <FaBookOpen size={14} />
             case study<span className="sr-only">: {project.title}</span>
           </Link>
+          {project.media?.video && (
+            <Link
+              href={`${href}#video`}
+              className="flex gap-2 items-center text-indigo-600 hover:underline"
+            >
+              <FaYoutube size={14} />
+              video demo<span className="sr-only">: {project.title}</span>
+            </Link>
+          )}
           {project.links.repo && (
             <a
               href={project.links.repo}

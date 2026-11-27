@@ -72,6 +72,14 @@ export type ProjectImage = {
   caption?: string;
 };
 
+export type ProjectVideo = {
+  /** A YouTube link in any common form (watch?v=, youtu.be/, /embed/, /shorts/). */
+  url: string;
+  title: string;
+  /** A stand-in until the real video exists; rendered as a labelled box, never embedded. */
+  placeholder?: boolean;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -105,5 +113,6 @@ export type Project = {
   media?: {
     thumbnail?: ProjectImage;
     gallery?: ProjectImage[];
+    video?: ProjectVideo;
   };
 };
