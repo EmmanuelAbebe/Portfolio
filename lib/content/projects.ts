@@ -293,7 +293,7 @@ export const projects: Project[] = [
     focus: ["backend", "frontend", "data"],
     oneLiner:
       "Customer booking plus a role-protected staff/admin dashboard for a hair salon.",
-    note: "In progress: backend and admin dashboard built; not yet deployed.",
+    note: "In progress: the backend APIs and the dashboard UI are built but not yet connected (the dashboard shows sample data); not deployed.",
     stack: [
       "Next.js (App Router)",
       "TypeScript",
@@ -306,18 +306,18 @@ export const projects: Project[] = [
       "Availability API computes each stylist's open slots from weekly hours, breaks, and existing appointments (the three-step booking UI isn't wired to it yet).",
       "Availability computed from each stylist's weekly hours, breaks, and existing appointments.",
       "Server-side overlap check rejects double-bookings; customer + appointment are created in one transaction.",
-      "Admin dashboard for appointments, staff, clients, services, and revenue, gated by role (STAFF < ADMIN).",
+      "Role-gated admin API for appointments, clients, services, and staff; the dashboard UI for it is built on sample data and not yet wired up.",
     ],
     resumeBullets: [
       "Built an availability API that computes each stylist's open slots from weekly hours, breaks, and existing appointments.",
       "Rejected double-bookings server-side and created customer + appointment in one Prisma transaction.",
-      "Built a role-gated admin dashboard (STAFF < ADMIN) with DB-backed sessions, re-checking roles in every handler.",
+      "Built a role-gated admin API with DB-backed sessions (bcrypt, 14-day tokens), re-checking the ADMIN role in every handler.",
     ],
     media: {
       thumbnail: {
         src: "/projects/salon-booking/dashboard.webp",
         alt: "Salon admin dashboard: today's appointments with status, and revenue tiles for net sales, tips, average ticket, and utilization.",
-        caption: "Admin dashboard (running locally on seeded demo data).",
+        caption: "Admin dashboard UI, showing sample data (not yet connected to the admin API).",
       },
       gallery: [
         {
