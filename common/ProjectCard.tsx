@@ -1,30 +1,53 @@
 import Image from "next/image";
+import Link from "next/link";
 import clsx from "clsx";
-import { Link } from "react-aria-components";
-import { FaDownload, FaGithub } from "react-icons/fa";
+import { FaBookOpen, FaDownload, FaGithub, FaYoutube } from "react-icons/fa";
 import { MdOutlineComputer } from "react-icons/md";
 import { Accordion } from "./Accordion";
-import { Project } from "@/types";
-import { techIcon } from "@/lib/techIcons";
+import type { Project } from "@/lib/content/types";
+import { findTech } from "@/common/techIcons";
 import { AccordionGroup } from "./AccordionGroup";
 
-export function ProjectCard({ project }: { project: Project }) {
+export function projectHref(slug: string) {
+  return `/projects/${slug}`;
+}
+
+type Props = {
+  project: Project;
+  /** h3 under the home page's "Projects" h2; h2 on /projects. */
+  headingLevel?: "h2" | "h3";
+};
+
+export function ProjectCard({ project, headingLevel = "h3" }: Props) {
+  const Heading = headingLevel;
+  const href = projectHref(project.slug);
   return (
-    <article className="flex flex-col md:flex-row gap-6 border-b border-gray-200 pb-10">
+    <article className="flex flex-col md:flex-row md:justify-between gap-6 border-b border-gray-200 pb-10">
       {project.media?.thumbnail && (
-        <div className="aspect-square w-75 h-75 p-2 bg-slate-100 rounded-2xl hidden md:flex shrink-0">
+        <Link
+          href={href}
+          tabIndex={-1}
+          aria-hidden
+          // Above the text on phones; on the right from md up.
+          className="block w-full md:w-80 md:order-last shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-slate-100 hover:border-indigo-300"
+        >
           <Image
-            src={project.media.thumbnail}
-            alt={project.title}
-            width={300}
-            height={300}
-            className="m-auto max-h-full max-w-full object-contain rounded-xl"
+            src={project.media.thumbnail.src}
+            alt=""
+            width={640}
+            height={400}
+            sizes="(min-width: 768px) 320px, 100vw"
+            className="aspect-16/10 w-full object-cover object-top"
           />
-        </div>
+        </Link>
       )}
 
-      <div className="flex flex-col gap-3 min-w-0 max-w-3xl">
-        <h3 className="font-mono text-lg font-bold">{project.title}</h3>
+      <div className="flex flex-1 flex-col gap-3 min-w-0 max-w-3xl">
+        <Heading className="font-mono text-lg font-bold">
+          <Link href={href} className="hover:text-indigo-600 hover:underline">
+            {project.title}
+          </Link>
+        </Heading>
         <p className="text-sm leading-6 text-slate-800">{project.oneLiner}</p>
 
         {project.note && (
@@ -33,21 +56,16 @@ export function ProjectCard({ project }: { project: Project }) {
 
         <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
           {project.stack.map((s) => {
-            const Icon = techIcon(s);
-            // Claude's logo is in its brand orange; every other logo uses the site's indigo.
-            const isClaude = s.startsWith("Claude");
+            const tech = findTech(s);
             return (
               <li
                 key={s}
                 className="inline-flex items-center gap-1.5 font-mono text-xs rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700"
               >
-                {Icon && (
-                  <Icon
+                {tech && (
+                  <tech.Icon
                     size={12}
-                    className={clsx(
-                      "shrink-0",
-                      isClaude ? "text-claude" : "text-indigo-600",
-                    )}
+                    className={clsx("shrink-0", tech.className ?? "text-indigo-600")}
                     aria-hidden
                   />
                 )}
@@ -88,8 +106,24 @@ export function ProjectCard({ project }: { project: Project }) {
         )}
 
         <div className="mt-1 flex flex-row flex-wrap gap-5 font-mono text-sm">
-          {project.links.repo && (
+          <Link
+            href={href}
+            className="flex gap-2 items-center font-semibold text-indigo-600 hover:underline"
+          >
+            <FaBookOpen size={14} />
+            case study<span className="sr-only">: {project.title}</span>
+          </Link>
+          {project.media?.video && (
             <Link
+              href={`${href}#video`}
+              className="flex gap-2 items-center text-indigo-600 hover:underline"
+            >
+              <FaYoutube size={14} />
+              video demo<span className="sr-only">: {project.title}</span>
+            </Link>
+          )}
+          {project.links.repo && (
+            <a
               href={project.links.repo}
               className="flex gap-2 items-center text-indigo-600 hover:underline"
               target="_blank"
@@ -97,10 +131,10 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <FaGithub size={14} />
               source code <span className="sr-only">(opens in a new tab)</span>
-            </Link>
+            </a>
           )}
           {project.links.demo && (
-            <Link
+            <a
               href={project.links.demo}
               className="flex gap-2 items-center text-indigo-600 hover:underline"
               target="_blank"
@@ -108,10 +142,10 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <MdOutlineComputer size={14} />
               live demo <span className="sr-only">(opens in a new tab)</span>
-            </Link>
+            </a>
           )}
           {project.links.download && (
-            <Link
+            <a
               href={project.links.download}
               className="flex gap-2 items-center text-indigo-600 hover:underline"
               target="_blank"
@@ -119,7 +153,7 @@ export function ProjectCard({ project }: { project: Project }) {
             >
               <FaDownload size={14} />
               download <span className="sr-only">(opens in a new tab)</span>
-            </Link>
+            </a>
           )}
         </div>
       </div>

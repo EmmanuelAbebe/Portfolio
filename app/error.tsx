@@ -1,24 +1,13 @@
-// app/error.tsx
-"use client";
+"use client"; // Error boundaries must be Client Components
 
-import { useEffect } from "react";
+import ErrorFallback from "@/common/ErrorFallback";
+import Header from "@/common/Header";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
+export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   return (
-    <main style={{ padding: 24 }}>
-      <h1>Something broke</h1>
-      <p>Try again.</p>
-      <button onClick={reset}>Retry</button>
-    </main>
+    <div className="min-h-svh">
+      <Header />
+      <ErrorFallback error={error} retry={retry} />
+    </div>
   );
 }

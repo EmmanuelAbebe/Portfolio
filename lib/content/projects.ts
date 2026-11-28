@@ -1,12 +1,21 @@
-import { Project } from "@/types";
+import type { Project } from "./types";
 
-// lib/projectData.ts
+/** Returns the value only in `next dev`, so placeholders never reach production. */
+const devOnly = <T,>(value: T): T | undefined =>
+  process.env.NODE_ENV === "development" ? value : undefined;
+
 // Order: most complete first, then the live, most polished UI; recruiters often only read the first cards.
 
 export const projects: Project[] = [
   {
     slug: "coachmechess",
     title: "CoachMeChess — AI Chess Coach",
+    status: "in-progress",
+    period: { start: "2025-11" },
+    role: "Solo developer",
+    aiAssisted: true,
+    featured: true,
+    focus: ["frontend", "backend", "data", "ml"],
     oneLiner:
       "Stockfish finds the mistake; an LLM explains why, using the player's own game history.",
     note: "In active development; the most complete of my projects. Co-developed with Claude (Anthropic) using Claude Code.",
@@ -29,6 +38,26 @@ export const projects: Project[] = [
       "Offline Python pipeline over the Lichess open database builds style + skill profiles; a FastAPI service matches a user to similar, stronger players.",
       "Imports games from Lichess and Chess.com; Auth.js + Prisma accounts, profiles, and game history.",
     ],
+    resumeBullets: [
+      "Ran Stockfish (WASM) in a Web Worker and classified move quality deterministically from win-probability swings; the LLM only explains, so it can't invent evaluations.",
+      "Built a streaming coach API with tool calls that draw arrows and highlights on the board; supports user-supplied OpenAI, Anthropic, Gemini, and Groq keys.",
+      "Wrote an offline Python pipeline (polars, LightGBM, FAISS) over the Lichess database that builds player style profiles, served by FastAPI.",
+      "Game import from Lichess and Chess.com with Auth.js + Prisma accounts and PostgreSQL game history.",
+    ],
+    media: {
+      thumbnail: {
+        src: "/projects/coachmechess/landing.webp",
+        alt: "CoachMeChess landing page: an AI coach comment explaining a castling mistake next to the board.",
+        caption: "Landing page, with an example coach comment.",
+      },
+      gallery: [
+        {
+          src: "/projects/coachmechess/board.webp",
+          alt: "The board workspace: the AI coach panel above the board, with the evaluation shown at the top right.",
+          caption: "The board workspace. Coaching comments stream into the panel above the board.",
+        },
+      ],
+    },
     links: {
       demo: "https://chessapp-five.vercel.app/",
       repo: "https://github.com/EmmanuelAbebe/chessapp",
@@ -50,6 +79,12 @@ export const projects: Project[] = [
   {
     slug: "gridline-gp",
     title: "Gridline GP — F1-Style Racing Game",
+    status: "in-progress",
+    period: { start: "2026-10" },
+    role: "Solo developer",
+    aiAssisted: true,
+    featured: true,
+    focus: ["systems", "frontend", "backend"],
     oneLiner:
       "A desktop racing game with a real tyre-and-downforce physics model, AI rivals, and your phone as a tilt steering wheel.",
     note: "Alpha (v0.1.0-alpha.1): installers for Windows, macOS, and Linux are on the GitHub Releases page. Co-developed with Claude (Anthropic) using Claude Code.",
@@ -71,6 +106,31 @@ export const projects: Project[] = [
       "Phone tilt wheel: pair by QR code over a local WebSocket server inside the app. The phone vibrates as force feedback on kerbs.",
       "Nine invented circuits, three with real elevation. The garage covers setup (wings, differential, suspension, tyre pressures) and livery. Time trials against ghost laps feed an online leaderboard.",
     ],
+    resumeBullets: [
+      "Wrote a rendering-free physics sim (engine, gearbox, tyre wear and temperature, downforce, fuel, damage) that runs headless in Node for tests and benchmarks.",
+      "AI drivers share the player's chassis model, with racing lines, racecraft, mistakes, and difficulty from ROOKIE to ALIEN.",
+      "Phone-as-steering-wheel: QR pairing over a local WebSocket server inside Electron, with vibration as force feedback.",
+      "Ships Windows, macOS, and Linux installers via Vite + Electron; a Vercel Functions API stores leaderboard times and ghost laps.",
+    ],
+    media: {
+      thumbnail: {
+        src: "/projects/gridline-gp/race-start.webp",
+        alt: "In-race view from behind a yellow single-seater on the grid, start lights coming on, with the HUD showing running order, tyres, fuel, revs, and gear.",
+        caption: "The start of a race: ten cars on the grid, lights coming on.",
+      },
+      gallery: [
+        {
+          src: "/projects/gridline-gp/start-menu.webp",
+          alt: "Start menu with tiles for continuing a race, race weekend, quick race, time trial, leaderboard, garage, controller, and settings.",
+          caption: "Start menu.",
+        },
+        {
+          src: "/projects/gridline-gp/garage.webp",
+          alt: "Garage with a 3D model of the yellow car and stats for the GP Hybrid and GP Electric car classes.",
+          caption: "Garage: two car classes, each with its own setup, tyres and mods.",
+        },
+      ],
+    },
     links: {
       repo: "https://github.com/EmmanuelAbebe/gridline-gp",
       download: "https://github.com/EmmanuelAbebe/gridline-gp/releases/latest",
@@ -92,9 +152,22 @@ export const projects: Project[] = [
   {
     slug: "asl-translator",
     title: "ASL Translator — Capstone Project",
+    status: "complete",
+    period: { start: "2025-05", end: "2025-07" },
+    role: "Front-end developer",
+    team: {
+      size: 6,
+      contributions: [
+        "Most of the React front end",
+        "Webcam view and in-browser MediaPipe hand tracking",
+        "API connection to the model",
+        "Sign-in, sign-up and password-reset flows, plus the front end of Google sign-in (never finished)",
+      ],
+    },
+    focus: ["frontend", "ml"],
     oneLiner:
       "Translates American Sign Language fingerspelling to text in real time from a webcam.",
-    note: "Bachelor's capstone project, built with a team of five other students. I built most of the React front end: the webcam view and MediaPipe hand tracking, the API connection to the model, and the sign-in flows, including Google login.",
+    note: "Bachelor's capstone project, built with a team of five other students. I built most of the React front end: the webcam view and MediaPipe hand tracking, the API connection to the model, and the sign-in flows. Google sign-in was started but never finished: it currently throws an error.",
     stack: [
       "React",
       "TypeScript",
@@ -105,16 +178,40 @@ export const projects: Project[] = [
       "PyTorch",
       "SQLite + SQLModel",
       "JWT",
-      "Google OAuth 2.0",
       "Docker",
       "GitHub Actions",
     ],
     highlights: [
       "MediaPipe tracks the hand in the browser and sends only its 21 landmarks to the server, never the video itself.",
       "A FastAPI endpoint normalizes the landmarks and runs a PyTorch classifier for the 26 letters, returning the letter, its confidence, and the inference time.",
-      "Accounts with JWT auth and Google sign-in; signed-in users get a prediction history and their stats.",
+      "Accounts with JWT auth; signed-in users get a prediction history and their stats.",
       "Shipped as one Docker image. GitHub Actions runs the frontend and Python tests and deploys main to a VPS.",
     ],
+    resumeBullets: [
+      "Built most of the React + TypeScript front end for a six-person capstone: webcam view, in-browser MediaPipe hand tracking, and the API connection to the model.",
+      "The client sends only 21 hand landmarks per frame, never video, to a FastAPI + PyTorch classifier for the 26 letters.",
+      "Built the sign-in, sign-up and password-reset flows against the JWT auth API.",
+    ],
+    media: {
+      thumbnail: {
+        src: "/projects/asl-translator/home.webp",
+        alt: "ASL Translator main screen: webcam view with camera controls, prediction history, translated output, and model statistics panels.",
+        caption: "Main screen, running locally (the webcam feed is a browser test pattern in this capture).",
+      },
+      gallery: [
+        {
+          src: "/projects/asl-translator/landmarks.webp",
+          alt: "Diagram of the 21 hand landmarks MediaPipe tracks, beside the words 'Fingerspelling to text'.",
+          caption: "The 21 hand landmarks MediaPipe tracks per frame; only these, never video, are sent to the model.",
+        },
+      ],
+      // TODO: replace with the real YouTube demo link and drop devOnly/placeholder.
+      video: devOnly({
+        url: "https://www.youtube.com/watch?v=VIDEO_ID_HERE",
+        title: "ASL Translator demo: fingerspelling to text from a webcam",
+        placeholder: true,
+      }),
+    },
     links: {
       repo: "https://github.com/KareemSalem736/ASL-translator",
     },
@@ -135,6 +232,11 @@ export const projects: Project[] = [
   {
     slug: "studio-reservation",
     title: "Studio Reservation App",
+    status: "in-progress",
+    period: { start: "2026-01" },
+    role: "Solo developer",
+    featured: true,
+    focus: ["frontend", "backend"],
     oneLiner:
       "Hourly booking for a recording studio: pick a package and time slot, then pay.",
     note: "In progress: the front end is finished and live; payments and persistence are on a feature branch.",
@@ -148,10 +250,34 @@ export const projects: Project[] = [
       "Zod",
     ],
     highlights: [
-      "My most polished UI: responsive, mobile-first booking flow with pricing packages, calendar strip, time-slot grid, and live booking summary.",
+      "My most polished UI: responsive, mobile-first booking flow with pricing packages, month calendar, time-slot grid, and live booking summary.",
       "Reservation schema tracks a full payment lifecycle (REQUIRES_PAYMENT → PAID → CONFIRMED / REFUNDED / DISPUTED).",
       "Stripe webhook verifies signatures and updates reservation status from payment events.",
     ],
+    resumeBullets: [
+      "Built a responsive, mobile-first booking flow: packages, month calendar, time-slot grid, and live summary.",
+      "Designed a reservation schema with a full payment lifecycle; a unique slot key rejects a duplicate booking with a 409 before any card is charged.",
+      "Building Stripe Payment Intents checkout (in progress) with signature-verified webhooks as the source of truth for payment status.",
+    ],
+    media: {
+      thumbnail: {
+        src: "/projects/studio-reservation/home.webp",
+        alt: "Studio Reservation home page: a dark hero image of a microphone with 'Record like a pro, Zero Friction'.",
+        caption: "Home page (live).",
+      },
+      gallery: [
+        {
+          src: "/projects/studio-reservation/package-step.webp",
+          alt: "Booking step one: Hourly, Half Day and Full Day packages, with an empty booking summary.",
+          caption: "Step 1: choose a package.",
+        },
+        {
+          src: "/projects/studio-reservation/date-time-step.webp",
+          alt: "Booking step two: a month calendar and a time-slot grid, with the summary filled in for a $50 hourly session.",
+          caption: "Step 2: date and time. The summary updates as you choose.",
+        },
+      ],
+    },
     links: {
       demo: "https://studio-reservation-seven.vercel.app/",
       repo: "https://github.com/EmmanuelAbebe/StudioReservation",
@@ -172,9 +298,13 @@ export const projects: Project[] = [
   {
     slug: "salon-booking",
     title: "Salon Booking & Management System",
+    status: "in-progress",
+    period: { start: "2025-12" },
+    role: "Solo developer",
+    focus: ["backend", "frontend", "data"],
     oneLiner:
       "Customer booking plus a role-protected staff/admin dashboard for a hair salon.",
-    note: "In progress: backend and admin dashboard built; not yet deployed.",
+    note: "In progress: the backend APIs and the dashboard UI are built but not yet connected (the dashboard shows sample data); not deployed.",
     stack: [
       "Next.js (App Router)",
       "TypeScript",
@@ -184,11 +314,40 @@ export const projects: Project[] = [
       "Tailwind CSS",
     ],
     highlights: [
-      "Three-step booking flow (services → date & time → confirm) backed by a live availability API.",
+      "Availability API computes each stylist's open slots from weekly hours, breaks, and existing appointments (the three-step booking UI isn't wired to it yet).",
       "Availability computed from each stylist's weekly hours, breaks, and existing appointments.",
       "Server-side overlap check rejects double-bookings; customer + appointment are created in one transaction.",
-      "Admin dashboard for appointments, staff, clients, services, and revenue, gated by role (STAFF < ADMIN).",
+      "Role-gated admin API for appointments, clients, services, and staff; the dashboard UI for it is built on sample data and not yet wired up.",
     ],
+    resumeBullets: [
+      "Built an availability API that computes each stylist's open slots from weekly hours, breaks, and existing appointments.",
+      "Rejected double-bookings server-side and created customer + appointment in one Prisma transaction.",
+      "Built a role-gated admin API with DB-backed sessions (bcrypt, 14-day tokens), re-checking the ADMIN role in every handler.",
+    ],
+    media: {
+      thumbnail: {
+        src: "/projects/salon-booking/dashboard.webp",
+        alt: "Salon admin dashboard: today's appointments with status, and revenue tiles for net sales, tips, average ticket, and utilization.",
+        caption: "Admin dashboard UI, showing sample data (not yet connected to the admin API).",
+      },
+      gallery: [
+        {
+          src: "/projects/salon-booking/calendar.webp",
+          alt: "Dashboard calendar listing appointments by day with service, time, duration, and status, plus booked minutes and utilization per day.",
+          caption: "Calendar view with per-day utilization.",
+        },
+        {
+          src: "/projects/salon-booking/services-admin.webp",
+          alt: "Services admin: services grouped by category with duration and price range, and buttons to add services and categories.",
+          caption: "Services admin, grouped by category.",
+        },
+        {
+          src: "/projects/salon-booking/booking-step-1.webp",
+          alt: "Customer booking step one: a checklist of salon services under a three-step progress bar.",
+          caption: "Customer booking, step 1: choose services.",
+        },
+      ],
+    },
     links: {
       repo: "https://github.com/EmmanuelAbebe/Hiarsalon",
     },

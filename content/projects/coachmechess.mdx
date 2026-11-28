@@ -1,0 +1,82 @@
+## The problem
+
+Chess engines are very good at saying *that* a move was bad and very bad at saying *why*. A line like "−2.4, best was Nf5" means little to a club player. General-purpose chatbots have the opposite problem: they explain fluently, but they get chess facts wrong, inventing threats and misjudging positions.
+
+Neither one knows anything about the player either. A coach should be able to say "you do this a lot", and that needs the player's game history.
+
+CoachMeChess splits the job. **The engine decides, the language model explains, and an offline model of human play supplies the context about the player.**
+
+## What I built
+
+- **A board workspace (`/board`)** where you play against Stockfish or step through an imported game. Every move is classified and gets a short coaching comment streamed next to the board.
+- **Move classification in the browser:** Stockfish runs as WebAssembly in a Web Worker, and `chess.js` handles the rules. Each move is labelled *best, good, inaccuracy, mistake* or *blunder* before any language model sees it.
+- **A streaming coach API (`/api/coach`)** on the Vercel AI SDK. The model gets the engine's verdict as ground truth, writes a comment of at most two sentences, and can call a tool to draw arrows and highlight squares on the board.
+- **Bring your own model:** OpenAI, Anthropic, Gemini or Groq. The key is stored only in your browser and sent to the server per request. The Google provider falls back to a server-side key for people who don't have one.
+- **Game import** from Lichess (OAuth) and Chess.com (public archive API, so it only needs a username), deduplicated per user with a content fingerprint.
+- **Player profiles from an offline ML pipeline:** a Python pipeline over the Lichess open database learns a *style + skill* space of human play. A FastAPI service places your games in that space and finds stylistically similar, stronger players to compare against.
+- **An opening-tree map (`/map`)** that draws your move tree in a hyperbolic (Poincaré-disk) layout, so deep, branchy trees still fit on one screen.
+- **Accounts:** Auth.js with a Prisma adapter, storing game history, settings, the computed profile and the selected plan in PostgreSQL.
+
+## Architecture
+
+```text
+ Browser                                   Next.js (Vercel)                  Python
+┌──────────────────────────────┐         ┌──────────────────────────┐      ┌─────────────────────┐
+│ Board UI                     │  move + │ /api/coach               │      │ FastAPI service     │
+│  ├ chess.js (rules)          │ verdict │  streamText(model, tools)│      │  POST /profile/jobs │
+│  └ Stockfish WASM            ├────────>│  annotateBoard tool      │      │  place player in    │
+│     (Web Worker)             │<────────┤  streams the comment     │      │  style/skill space  │
+│ classifyMove(): win% drop    │ stream  └──────────────────────────┘      │  similar + stronger │
+│  = best..blunder             │                                           │  players > focus    │
+└──────────────┬───────────────┘         ┌──────────────────────────┐ job  └──────────^──────────┘
+               │ import / analyse        │ /api/player-profile      ├─────────────────┘
+               └────────────────────────>│  fetch games (Lichess,   │ poll
+                                         │  Chess.com) > start job  │
+                                         └────────────┬─────────────┘
+                                                      │ Prisma
+                                              ┌───────v────────┐        offline, on a spot VM:
+                                              │ PostgreSQL     │        ingest > features >
+                                              │ users, games,  │        Stockfish labels > models >
+                                              │ profile, plans │        player vectors > artifacts
+                                              └────────────────┘
+```
+
+The browser does the engine work, so analysing a move costs no server compute and needs no network round trip. The server makes two kinds of call: the coach stream, and the profile job, which runs asynchronously because building a profile takes a while. The route starts a job on the Python service and the client polls `/api/player-profile/jobs/[id]` until it finishes.
+
+## Data model
+
+| Model | Purpose |
+| --- | --- |
+| `User`, `Account`, `Session` | Auth.js tables; Lichess sign-in is a real OAuth `Account` row |
+| `GameRecord` | One row per imported or live game: moves, result, side, metadata. Unique on `(userId, fingerprint)` so re-importing never duplicates |
+| `PlayerProfile` | The service's profile JSON stored as-is, plus `schemaVersion` and a `gamesHash` so re-analysing unchanged games skips the work |
+| `UserSettings` | Board, engine and sound settings, plus the chosen AI provider and model. **Never the API key** |
+| `Subscription` | Which plan the user picked. No payment processor is connected yet |
+
+## Key decisions and tradeoffs
+
+**The engine decides; the LLM only phrases.** Classification happens before the model is called. The system prompt treats it as ground truth and forbids language from a different tier, so the model can't call a blunder "a decent try."
+
+**Classify by win-probability drop, not raw centipawns.** A 150-centipawn swing matters far more in an even position than in one that's already won. `classifyMove` converts evaluations to the mover's win percentage and buckets the drop (≤2 best, ≤6 good, ≤12 inaccuracy, ≤25 mistake, otherwise blunder). That's the same idea Lichess and Chess.com use for their annotations.
+
+**A tool call that's only an acknowledgement.** The model I tested either called a tool or wrote prose within one step, never both. A bare `annotateBoard` call would therefore swallow the whole comment. The tool returns a trivial `{ shown: true }`, and `stopWhen: stepCountIs(2)` gives the model a second step to write the actual commentary.
+
+**Client-side engine.** Stockfish in a Web Worker keeps the UI responsive and makes analysis free to run. The cost is that engine depth depends on the user's device.
+
+**Keys stay in the browser.** The user's API key is stored locally and passed through a single server function per request. It is never written to the database or logged.
+
+**Stream the dump, don't store it.** Pipeline ingest streams a compressed monthly Lichess dump (`.pgn.zst`) without writing it to disk, keeps only compact Parquet, and checkpoints so a run can resume. The expensive stage, labelling sampled positions with Stockfish, is designed to run on a cloud spot VM.
+
+## Testing
+
+The Python side has smoke tests for each pipeline stage, from ingest through validation. The most thorough one generates real, legal PGN games, runs the actual pipeline stages over them, builds a profile and exercises the FastAPI app through `TestClient`, the same code path production traffic takes. A separate check compares the Stockfish labelling stage with a real engine binary.
+
+The Next.js app has no automated tests yet. That's the biggest gap, and the first thing I'd add, starting with `classifyMove` and the coach route's request validation.
+
+## Status and what I'd change
+
+In active development, and the most complete of my projects. It was co-developed with Claude (Anthropic) using Claude Code as a pair programmer: I directed the design and reviewed the changes.
+
+- **Job store:** the profile job store is in memory. That's fine for a single process, but it doesn't survive a restart or work across several serverless instances. It should move to Postgres or Redis.
+- **Plans:** the `Subscription` model records the chosen plan, but there's no billing behind it.
+- **Tests:** the web app needs its own test suite (see above).
