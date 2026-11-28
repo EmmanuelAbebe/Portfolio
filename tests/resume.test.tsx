@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { profile } from "@/lib/content/profile";
 import { projects } from "@/lib/content/projects";
-import { parseOptions, toSearchParams } from "@/lib/resume/options";
+import { parseOptions, skillsFor, toSearchParams } from "@/lib/resume/options";
 import { DEFAULT_PRESET, PRESET_IDS, PRESETS } from "@/lib/resume/presets";
 import { renderResume } from "@/lib/resume/render";
 import { buildResume } from "@/lib/resume/select";
@@ -25,6 +25,20 @@ describe("resume PDF", () => {
       projects: projects.map((p) => p.slug),
     });
     expect(pages).toBeGreaterThan(1);
+  }, 20_000);
+});
+
+describe("best work version", () => {
+  it("is offered first but isn't the default", () => {
+    expect(PRESET_IDS[0]).toBe("best");
+    expect(DEFAULT_PRESET).not.toBe("best");
+  });
+
+  it("covers every skill group and names a file cleanly", async () => {
+    const data = buildResume({ preset: "best" });
+    expect(data.skills.length).toBe(skillsFor("best").length);
+    const res = await GET(new Request("http://x/resume.pdf?preset=best&download=1"));
+    expect(res.headers.get("content-disposition")).toContain('filename="Emmanuel-Abebe-Resume-BestWork.pdf"');
   }, 20_000);
 });
 
@@ -109,6 +123,6 @@ describe("GET /resume.pdf", () => {
 
   it("downloads as an attachment when asked", async () => {
     const res = await GET(new Request("http://x/resume.pdf?download=1"));
-    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="Emmanuel-Abebe-Resume-Fullstack\.pdf"$/);
+    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="Emmanuel-Abebe-Resume-FullStack\.pdf"$/);
   }, 20_000);
 });

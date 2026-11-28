@@ -70,10 +70,14 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
                 onChange={() => go({ preset: p.id })}
                 className="sr-only"
               />
+              {p.id === "best" && <span aria-hidden="true">★ </span>}
               {p.label}
             </label>
           ))}
         </div>
+        <p className="mt-3 text-xs leading-5 text-slate-600" aria-live="polite">
+          {preset.blurb}
+        </p>
       </fieldset>
 
       <fieldset>
@@ -123,7 +127,7 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
       <fieldset>
         <legend className="font-semibold text-slate-900 mb-1">Skill groups</legend>
         <p className="text-xs leading-5 text-slate-500 mb-3">
-          The skills listed for the {preset.label.toLowerCase()} role, by group.
+          The skills on the {preset.label.toLowerCase()} version, by group.
         </p>
         <ul className="space-y-2">
           {roleSkills.map(({ group, items }) => (

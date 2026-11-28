@@ -91,5 +91,10 @@ export function buildResume(options: ResumeOptions): ResumeData {
 }
 
 export function resumeFilename(options: ResumeOptions): string {
-  return `${profile.name.replace(/\s+/g, "-")}-Resume-${PRESETS[options.preset].label.replace(/\W+/g, "")}.pdf`;
+  const tag = PRESETS[options.preset].label
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join("");
+  return `${profile.name.replace(/\s+/g, "-")}-Resume-${tag}.pdf`;
 }
