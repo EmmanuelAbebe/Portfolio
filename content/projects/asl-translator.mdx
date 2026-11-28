@@ -10,7 +10,7 @@ I built most of the React + TypeScript front end:
 
 - **Webcam view and hand tracking.** The webcam feed, its controls, and the hook that runs MediaPipe Hands in the browser and extracts 21 hand landmarks per frame.
 - **The connection to the model.** The axios client and API layer that send landmarks to the backend's `/predict` route and render the predicted letter, its confidence and the inference time.
-- **Accounts in the UI.** The sign-in, sign-up and forgot-password modals, form validation, and the Google sign-in button, wired to the backend's JWT auth routes (login, register, refresh, logout).
+- **Accounts in the UI.** The sign-in, sign-up and forgot-password modals and form validation, wired to the backend's JWT auth routes (login, register, refresh, logout). I also started Google sign-in on the front end, but it was never finished (see below).
 - **Layout and pages.** The header, footer, cards and modal system, plus the main, about and instructions pages.
 
 **Built by teammates:** the PyTorch model and its training, the FastAPI backend and database, the Docker image, the CI/CD workflows, and the automated test suites.
@@ -26,7 +26,7 @@ I built most of the React + TypeScript front end:
 │ MediaPipe Hands                 ├───────────>│   scale > 63 numbers             │
 │   21 landmarks x (x, y, z)      │ 63 numbers │   TorchScript MLP                │
 │   v                             │<───────────┤   63 > 256 > 128 > 26 letters    │
-│ letter . confidence . time      │  letter +  │  /auth/*  JWT + refresh, Google  │
+│ letter . confidence . time      │  letter +  │  /auth/*  JWT + refresh          │
 │ prediction history, stats       │ confidence │  /account/*  history, stats      │
 └─────────────────────────────────┘            │ SQLite via SQLModel              │
                                                └──────────────────────────────────┘
@@ -47,6 +47,16 @@ Supervisord runs the front end and the backend together in one container. GitHub
 ## Testing
 
 The team kept two test suites in CI: React component tests for the front end (including the sign-in, sign-up and forgot-password modals I built) and pytest for the API and model. Teammates wrote both suites and the workflows.
+
+## Known issue: Google sign-in
+
+"Continue with Google" throws an error instead of signing in. It was never finished end to end, and there are three gaps:
+
+1. **No client ID.** The committed `frontend/.env.local` still holds the placeholder `VITE_GOOGLE_CLIENT_ID=YOUR_GOOGLE_OAUTH_CLIENT_ID`, so Google rejects the request.
+2. **The wrong Google flow.** The button uses Google's token client (`initTokenClient`), which returns an access token, but the code waits for an ID token that this flow never provides.
+3. **No backend route.** The front end posts the token to `/api/auth/google`, which the backend doesn't implement.
+
+Fixing it means switching to Google Identity Services' ID-token sign-in, adding a backend route that verifies the token and issues the app's own JWT, and configuring a real client ID.
 
 ## What I'd do differently
 

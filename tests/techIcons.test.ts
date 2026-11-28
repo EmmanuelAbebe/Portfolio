@@ -39,7 +39,6 @@ const NOT_SKILLS: string[] = [
   "Auth.js",
   "Session auth",
   "JWT",
-  "Google", // Google OAuth 2.0
   "Zod",
   "WebSockets",
   "Bootstrap",

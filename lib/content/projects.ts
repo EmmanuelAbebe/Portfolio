@@ -161,13 +161,13 @@ export const projects: Project[] = [
         "Most of the React front end",
         "Webcam view and in-browser MediaPipe hand tracking",
         "API connection to the model",
-        "Sign-in flows, including Google login",
+        "Sign-in, sign-up and password-reset flows, plus the front end of Google sign-in (never finished)",
       ],
     },
     focus: ["frontend", "ml"],
     oneLiner:
       "Translates American Sign Language fingerspelling to text in real time from a webcam.",
-    note: "Bachelor's capstone project, built with a team of five other students. I built most of the React front end: the webcam view and MediaPipe hand tracking, the API connection to the model, and the sign-in flows, including Google login.",
+    note: "Bachelor's capstone project, built with a team of five other students. I built most of the React front end: the webcam view and MediaPipe hand tracking, the API connection to the model, and the sign-in flows. Google sign-in was started but never finished: it currently throws an error.",
     stack: [
       "React",
       "TypeScript",
@@ -178,28 +178,33 @@ export const projects: Project[] = [
       "PyTorch",
       "SQLite + SQLModel",
       "JWT",
-      "Google OAuth 2.0",
       "Docker",
       "GitHub Actions",
     ],
     highlights: [
       "MediaPipe tracks the hand in the browser and sends only its 21 landmarks to the server, never the video itself.",
       "A FastAPI endpoint normalizes the landmarks and runs a PyTorch classifier for the 26 letters, returning the letter, its confidence, and the inference time.",
-      "Accounts with JWT auth and Google sign-in; signed-in users get a prediction history and their stats.",
+      "Accounts with JWT auth; signed-in users get a prediction history and their stats.",
       "Shipped as one Docker image. GitHub Actions runs the frontend and Python tests and deploys main to a VPS.",
     ],
     resumeBullets: [
       "Built most of the React + TypeScript front end for a six-person capstone: webcam view, in-browser MediaPipe hand tracking, and the API connection to the model.",
       "The client sends only 21 hand landmarks per frame, never video, to a FastAPI + PyTorch classifier for the 26 letters.",
-      "Implemented the sign-in flows: JWT auth and Google OAuth 2.0.",
+      "Built the sign-in, sign-up and password-reset flows against the JWT auth API.",
     ],
     media: {
-      // TODO: swap for a real screenshot of the app (a title card for now).
       thumbnail: {
-        src: "/projects/asl-translator/placeholder.webp",
-        alt: "ASL Translator title card: 'Fingerspelling to text' beside a diagram of the 21 hand landmarks the app tracks.",
-        caption: "The 21 hand landmarks MediaPipe tracks per frame; only these, never video, are sent to the model.",
+        src: "/projects/asl-translator/home.webp",
+        alt: "ASL Translator main screen: webcam view with camera controls, prediction history, translated output, and model statistics panels.",
+        caption: "Main screen, running locally (the webcam feed is a browser test pattern in this capture).",
       },
+      gallery: [
+        {
+          src: "/projects/asl-translator/landmarks.webp",
+          alt: "Diagram of the 21 hand landmarks MediaPipe tracks, beside the words 'Fingerspelling to text'.",
+          caption: "The 21 hand landmarks MediaPipe tracks per frame; only these, never video, are sent to the model.",
+        },
+      ],
       // TODO: replace with the real YouTube demo link and drop devOnly/placeholder.
       video: devOnly({
         url: "https://www.youtube.com/watch?v=VIDEO_ID_HERE",
