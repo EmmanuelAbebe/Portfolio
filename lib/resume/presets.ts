@@ -68,5 +68,6 @@ export const PRESETS: Record<PresetId, Preset> = {
   },
 };
 
-export const DEFAULT_PRESET: PresetId = "fullstack";
+// The version /resume opens on: the master resume.
+export const DEFAULT_PRESET: PresetId = "best";
 export const PRESET_IDS = Object.keys(PRESETS) as PresetId[];

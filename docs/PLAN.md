@@ -113,6 +113,9 @@ Run lint, typecheck, test and a production build, then a local click-through. Up
 
 ## Revisit later: simplify the resume section
 
+**Done 2026-11-27.** `/resume` opens on a "Best work" master version (preview, download, open in a new tab). Role versions are a line of links to send with applications, and the project/skill checkboxes sit in a collapsed "Customize" section. Kept: the PDF route, one-page tests, and the email staying off the site. Original request, for reference:
+
+
 Requested 2026-11-26 after Phase 4. Replace the tailoring panel with a **simple view + downloadable PDF**. Which portfolio content goes onto the resume will be decided by **specific filtering requirements Emmanuel will provide**, instead of visitor-facing presets and toggles. Phase 4's building blocks (the PDF renderer, the `/resume.pdf` route, one-page tests, and keeping the email off the site) should carry over; the presets and `ResumeControls` are the parts likely to go.
 
 ## Open items

@@ -29,9 +29,9 @@ describe("resume PDF", () => {
 });
 
 describe("best work version", () => {
-  it("is offered first but isn't the default", () => {
+  it("is listed first and is what /resume opens on", () => {
     expect(PRESET_IDS[0]).toBe("best");
-    expect(DEFAULT_PRESET).not.toBe("best");
+    expect(DEFAULT_PRESET).toBe("best");
   });
 
   it("covers every skill group and names a file cleanly", async () => {
@@ -79,7 +79,9 @@ describe("buildResume", () => {
 describe("resume options in the URL", () => {
   it("keeps the default URL clean", () => {
     expect(toSearchParams({ preset: DEFAULT_PRESET }).toString()).toBe("");
-    expect(toSearchParams({ preset: "fullstack", projects: [...PRESETS.fullstack.projects].reverse() }).toString()).toBe("");
+    // The preset's own projects in any order still count as "not customized".
+    expect(toSearchParams({ preset: "best", projects: [...PRESETS.best.projects].reverse() }).toString()).toBe("");
+    expect(toSearchParams({ preset: "fullstack" }).toString()).toBe("preset=fullstack");
   });
 
   it("round-trips a custom selection", () => {
@@ -123,6 +125,6 @@ describe("GET /resume.pdf", () => {
 
   it("downloads as an attachment when asked", async () => {
     const res = await GET(new Request("http://x/resume.pdf?download=1"));
-    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="Emmanuel-Abebe-Resume-FullStack\.pdf"$/);
+    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="Emmanuel-Abebe-Resume-BestWork\.pdf"$/);
   }, 20_000);
 });

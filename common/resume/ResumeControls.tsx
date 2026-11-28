@@ -13,9 +13,10 @@ type Props = {
   projects: { slug: string; title: string }[];
 };
 
-// Rewrites the URL; the server renders the preview and PDF for it. Controls
-// update optimistically so clicks feel instant while the preview catches up.
-// Imports only options/presets, never the profile, so the email stays server-side.
+// The "Customize" panel on /resume. It rewrites the URL; the server renders the
+// preview and PDF for it. Controls update optimistically so clicks feel
+// instant. Imports only options/presets, never the profile, so the email stays
+// server-side. Choosing a version is done with the version links, not here.
 export default function ResumeControls({ options: serverOptions, projects }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -24,12 +25,11 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
 
   const preset = PRESETS[options.preset];
   const roleSkills = skillsFor(options.preset);
-  const groups = roleSkills.map((g) => g.group);
   const selectedProjects = options.projects ?? preset.projects;
-  const selectedGroups = options.groups ?? groups;
-  const presets = PRESET_IDS.map((id) => PRESETS[id]);
-  // Which role versions include each project, so readers can see the mapping.
-  const rolesFor = (slug: string) => presets.filter((r) => r.projects.includes(slug));
+  const selectedGroups = options.groups ?? roleSkills.map((g) => g.group);
+  // Which versions include each project, so readers can see the mapping.
+  const versionsFor = (slug: string) =>
+    PRESET_IDS.map((id) => PRESETS[id]).filter((v) => v.projects.includes(slug));
 
   const go = (next: ResumeOptions) => {
     const q = toSearchParams(next).toString();
@@ -45,46 +45,11 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
   const isCustom = options.projects !== undefined || options.groups !== undefined;
 
   return (
-    <div className={clsx("space-y-8 font-mono text-sm", pending && "opacity-60")} aria-busy={pending}>
-      <fieldset>
-        <legend className="font-semibold text-slate-900 mb-1">Role you&apos;re hiring for</legend>
-        <p className="text-xs leading-5 text-slate-500 mb-3">
-          Each role has its own version, with the projects and skills that fit it.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {presets.map((p) => (
-            <label
-              key={p.id}
-              className={clsx(
-                "cursor-pointer border px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-indigo-500",
-                options.preset === p.id
-                  ? "border-indigo-500 bg-indigo-50 text-indigo-700 font-semibold"
-                  : "border-slate-300 hover:border-indigo-300"
-              )}
-            >
-              <input
-                type="radio"
-                name="preset"
-                value={p.id}
-                checked={options.preset === p.id}
-                onChange={() => go({ preset: p.id })}
-                className="sr-only"
-              />
-              {p.id === "best" && <span aria-hidden="true">★ </span>}
-              {p.label}
-            </label>
-          ))}
-        </div>
-        <p className="mt-3 text-xs leading-5 text-slate-600" aria-live="polite">
-          {preset.blurb}
-        </p>
-      </fieldset>
-
+    <div className={clsx("space-y-8", pending && "opacity-60")} aria-busy={pending}>
       <fieldset>
         <legend className="font-semibold text-slate-900 mb-1">Projects</legend>
         <p className="text-xs leading-5 text-slate-500 mb-3">
-          Checked projects are on this version. Under each one: the roles it&apos;s
-          included for.
+          Under each project: the versions that include it.
         </p>
         <ul className="space-y-2">
           {projects.map((p) => (
@@ -94,28 +59,20 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
                   type="checkbox"
                   className="mt-1 accent-indigo-600"
                   checked={selectedProjects.includes(p.slug)}
-                  onChange={() =>
-                    go({ ...options, projects: toggle(selectedProjects, p.slug) })
-                  }
+                  onChange={() => go({ ...options, projects: toggle(selectedProjects, p.slug) })}
                 />
                 <span>
                   {p.title}
                   <span className="block text-xs text-slate-500">
-                    {rolesFor(p.slug).length === 0 ? (
-                      "Optional: add it to any version"
-                    ) : (
-                      <>
-                        In:{" "}
-                        {rolesFor(p.slug).map((r, i) => (
-                          <span key={r.id}>
-                            {i > 0 && " · "}
-                            <span className={clsx(r.id === options.preset && "font-semibold text-indigo-600")}>
-                              {r.label}
-                            </span>
-                          </span>
-                        ))}
-                      </>
-                    )}
+                    In:{" "}
+                    {versionsFor(p.slug).map((v, i) => (
+                      <span key={v.id}>
+                        {i > 0 && " · "}
+                        <span className={clsx(v.id === options.preset && "font-semibold text-indigo-600")}>
+                          {v.label}
+                        </span>
+                      </span>
+                    ))}
                   </span>
                 </span>
               </label>
