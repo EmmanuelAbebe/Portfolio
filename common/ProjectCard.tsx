@@ -22,13 +22,14 @@ export function ProjectCard({ project, headingLevel = "h3" }: Props) {
   const Heading = headingLevel;
   const href = projectHref(project.slug);
   return (
-    <article className="flex flex-col md:flex-row gap-6 border-b border-gray-200 pb-10">
+    <article className="flex flex-col md:flex-row md:justify-between gap-6 border-b border-gray-200 pb-10">
       {project.media?.thumbnail && (
         <Link
           href={href}
           tabIndex={-1}
           aria-hidden
-          className="block w-full md:w-80 shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-slate-100 hover:border-indigo-300"
+          // Above the text on phones; on the right from md up.
+          className="block w-full md:w-80 md:order-last shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-slate-100 hover:border-indigo-300"
         >
           <Image
             src={project.media.thumbnail.src}
@@ -41,7 +42,7 @@ export function ProjectCard({ project, headingLevel = "h3" }: Props) {
         </Link>
       )}
 
-      <div className="flex flex-col gap-3 min-w-0 max-w-3xl">
+      <div className="flex flex-1 flex-col gap-3 min-w-0 max-w-3xl">
         <Heading className="font-mono text-lg font-bold">
           <Link href={href} className="hover:text-indigo-600 hover:underline">
             {project.title}

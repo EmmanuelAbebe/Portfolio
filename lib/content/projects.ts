@@ -194,6 +194,12 @@ export const projects: Project[] = [
       "Implemented the sign-in flows: JWT auth and Google OAuth 2.0.",
     ],
     media: {
+      // TODO: swap for a real screenshot of the app (a title card for now).
+      thumbnail: {
+        src: "/projects/asl-translator/placeholder.webp",
+        alt: "ASL Translator title card: 'Fingerspelling to text' beside a diagram of the 21 hand landmarks the app tracks.",
+        caption: "The 21 hand landmarks MediaPipe tracks per frame; only these, never video, are sent to the model.",
+      },
       // TODO: replace with the real YouTube demo link and drop devOnly/placeholder.
       video: devOnly({
         url: "https://www.youtube.com/watch?v=VIDEO_ID_HERE",
