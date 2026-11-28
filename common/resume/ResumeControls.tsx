@@ -23,10 +23,13 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
   const [options, setOptions] = useOptimistic(serverOptions);
 
   const preset = PRESETS[options.preset];
-  const groups = skillsFor(options.preset).map((g) => g.group);
+  const roleSkills = skillsFor(options.preset);
+  const groups = roleSkills.map((g) => g.group);
   const selectedProjects = options.projects ?? preset.projects;
   const selectedGroups = options.groups ?? groups;
   const presets = PRESET_IDS.map((id) => PRESETS[id]);
+  // Which role versions include each project, so readers can see the mapping.
+  const rolesFor = (slug: string) => presets.filter((r) => r.projects.includes(slug));
 
   const go = (next: ResumeOptions) => {
     const q = toSearchParams(next).toString();
@@ -44,7 +47,10 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
   return (
     <div className={clsx("space-y-8 font-mono text-sm", pending && "opacity-60")} aria-busy={pending}>
       <fieldset>
-        <legend className="font-semibold text-slate-900 mb-3">Role</legend>
+        <legend className="font-semibold text-slate-900 mb-1">Role you&apos;re hiring for</legend>
+        <p className="text-xs leading-5 text-slate-500 mb-3">
+          Each role has its own version, with the projects and skills that fit it.
+        </p>
         <div className="flex flex-wrap gap-2">
           {presets.map((p) => (
             <label
@@ -71,7 +77,11 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
       </fieldset>
 
       <fieldset>
-        <legend className="font-semibold text-slate-900 mb-3">Projects</legend>
+        <legend className="font-semibold text-slate-900 mb-1">Projects</legend>
+        <p className="text-xs leading-5 text-slate-500 mb-3">
+          Checked projects are on this version. Under each one: the roles it&apos;s
+          included for.
+        </p>
         <ul className="space-y-2">
           {projects.map((p) => (
             <li key={p.slug}>
@@ -86,9 +96,23 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
                 />
                 <span>
                   {p.title}
-                  {preset.projects.includes(p.slug) && (
-                    <span className="ms-2 text-xs text-indigo-600">recommended</span>
-                  )}
+                  <span className="block text-xs text-slate-500">
+                    {rolesFor(p.slug).length === 0 ? (
+                      "Optional: add it to any version"
+                    ) : (
+                      <>
+                        In:{" "}
+                        {rolesFor(p.slug).map((r, i) => (
+                          <span key={r.id}>
+                            {i > 0 && " · "}
+                            <span className={clsx(r.id === options.preset && "font-semibold text-indigo-600")}>
+                              {r.label}
+                            </span>
+                          </span>
+                        ))}
+                      </>
+                    )}
+                  </span>
                 </span>
               </label>
             </li>
@@ -97,18 +121,26 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
       </fieldset>
 
       <fieldset>
-        <legend className="font-semibold text-slate-900 mb-3">Skill groups</legend>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {groups.map((g) => (
-            <li key={g}>
-              <label className="flex items-center gap-2 cursor-pointer">
+        <legend className="font-semibold text-slate-900 mb-1">Skill groups</legend>
+        <p className="text-xs leading-5 text-slate-500 mb-3">
+          The skills listed for the {preset.label.toLowerCase()} role, by group.
+        </p>
+        <ul className="space-y-2">
+          {roleSkills.map(({ group, items }) => (
+            <li key={group}>
+              <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="accent-indigo-600"
-                  checked={selectedGroups.includes(g)}
-                  onChange={() => go({ ...options, groups: toggle(selectedGroups, g) })}
+                  className="mt-1 accent-indigo-600"
+                  checked={selectedGroups.includes(group)}
+                  onChange={() => go({ ...options, groups: toggle(selectedGroups, group) })}
                 />
-                {g}
+                <span>
+                  {group}
+                  <span className="block text-xs text-slate-500">
+                    {items.map((s) => s.label).join(", ")}
+                  </span>
+                </span>
               </label>
             </li>
           ))}
@@ -121,7 +153,7 @@ export default function ResumeControls({ options: serverOptions, projects }: Pro
           onClick={() => go({ preset: options.preset })}
           className="text-indigo-600 hover:underline"
         >
-          Reset to the {presets.find((p) => p.id === options.preset)?.label.toLowerCase()} defaults
+          Back to the standard {preset.label.toLowerCase()} version
         </button>
       )}
     </div>

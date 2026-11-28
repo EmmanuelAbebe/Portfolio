@@ -12,7 +12,8 @@ import { buildResume } from "@/lib/resume/select";
 
 export const metadata: Metadata = {
   title: "Resume",
-  description: "A one-page resume generated from this site's content, tailored to the role.",
+  description:
+    "Emmanuel Abebe's one-page resume, with versions for full-stack, frontend and backend roles.",
   alternates: { canonical: "/resume" },
 };
 
@@ -39,8 +40,10 @@ export default async function ResumePage({ searchParams }: { searchParams: Searc
         <section className="py-10 md:py-14">
           <h1 className="font-mono text-2xl md:text-3xl font-bold mb-3">Resume</h1>
           <p className="text-sm leading-7 text-slate-700 max-w-3xl">
-            Generated from this site&apos;s content. Pick a role to tailor it, or
-            choose the projects and skills yourself. Every version has its own link.
+            Choose the role you&apos;re hiring for to see the version of my resume
+            built for it: each role brings forward the projects and skills that
+            match. You can also add or remove projects and skill groups, and every
+            version has its own link to share.
           </p>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
@@ -58,7 +61,7 @@ export default async function ResumePage({ searchParams }: { searchParams: Searc
                   download
                   className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 px-5 py-3 font-bold text-white"
                 >
-                  <FaDownload size={14} /> Download PDF
+                  <FaDownload size={14} /> Download PDF ({preset.label})
                 </a>
                 <a
                   href={pdfUrl}
@@ -72,8 +75,8 @@ export default async function ResumePage({ searchParams }: { searchParams: Searc
 
               {pages > 1 && (
                 <p role="status" className="mb-4 border-l-4 border-amber-400 bg-amber-50 px-4 py-3 font-mono text-sm text-amber-900">
-                  This selection runs to {pages} pages. Recruiters expect one: drop a
-                  project or a skill group.
+                  This custom selection runs to {pages} pages. For a one-page version,
+                  uncheck a project or a skill group, or go back to the standard version.
                 </p>
               )}
 
